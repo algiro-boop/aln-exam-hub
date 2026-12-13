@@ -21,6 +21,7 @@ solves:
 simpler: []
 alternatives: []
 related: [df-centradas, df-adelantadas-atrasadas, condicionamiento-matriz, truncamiento-redondeo]
+goals: [edo]
 exams:
   - "Parcial 1 23-24 · Ej.2 (f''=3-x, f(0)=2, f'(0)=0; error y κ frente a h)"
 source: T3_6 (diferencias finitas) + T2_3 §2.2 (condicionamiento de sistemas); T3 Ejercicios (ecuación de ondas)

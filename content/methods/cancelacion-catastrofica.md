@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [estabilidad-algoritmos, propagacion-errores, condicionamiento-funcion, busqueda-parabolica]
+goals: [condicionamiento, coma-flotante, error]
 exams:
   - "Final junio 25-26 · Ej.1 (fórmula cuadrática naive frente a estable)"
 source: T2_3 Estabilidad y condicionamiento

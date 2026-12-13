@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: []
 related: [newton-raphson, newton-seguro, newton-sin-derivada, orden-convergencia]
+goals: [raiz, convergencia]
 exams:
   - "Final junio 22-23 · Ej.1 (limitar el nº máximo de iteraciones)"
   - "Final enero 22-23/23-24 · Ej.2 y Tercer parcial 22-23 · Ej.2 (switch que comprueba la convergencia)"

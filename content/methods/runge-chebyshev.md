@@ -19,6 +19,7 @@ solves:
 simpler: [spline-cubico]
 alternatives: [spline-cubico, hermite-a-trozos]
 related: [lagrange, vandermonde]
+goals: [interpolar, error]
 exams:
   - "Parcial 1 25-26 · Ej.2 (f = 1/(1+25x²) con nodos equiespaciados y de Chebyshev)"
   - "Final junio 25-26 · Ej.2b (Hermite a trozos frente a polinomio global)"

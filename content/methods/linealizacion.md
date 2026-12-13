@@ -19,6 +19,7 @@ solves:
 simpler: [regresion-lineal]
 alternatives: [ajuste-no-lineal]
 related: [regresion-lineal, calidad-ajuste]
+goals: [ajustar]
 exams:
   - "Parcial 3 24-25 · Ej.1f (v = α t^(1/3), un parámetro)"
   - "Final enero 25-26 · Ej.2c (A e^(-λt): A óptimo para λ fijo)"

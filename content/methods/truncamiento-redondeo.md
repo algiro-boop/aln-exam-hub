@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [df-centradas, df-adelantadas-atrasadas, richardson, epsilon-maquina, propagacion-errores]
+goals: [error, coma-flotante]
 exams:
   - "Primer parcial 24-25 · Ej.2 (truncamiento, redondeo y elección de h)"
   - "Primer parcial 22-23 · Ej.2 (minimizar el error relativo en f'(0) con un parámetro)"

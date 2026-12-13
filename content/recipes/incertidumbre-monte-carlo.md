@@ -9,6 +9,7 @@ tags: [errores, propagacion, monte carlo, medidas, incertidumbre]
 keywords: [error de una magnitud derivada, medidas con error, simular, cota lineal, derivadas parciales]
 exams:
   - "Primer parcial 24-25 · Ej.2a (error de magnitudes derivadas)"
+goals: [incertidumbre]
 pipeline: fórmula + errores → cota lineal → Monte Carlo → comparar
 ---
 ### Fórmula y medidas → ficha:propagacion-errores

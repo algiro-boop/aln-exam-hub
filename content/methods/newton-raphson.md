@@ -20,6 +20,7 @@ solves:
 simpler: [secante]
 alternatives: [secante, newton-seguro, newton-sin-derivada, halley-chebyshev]
 related: [newton-optimizacion, newton-raices-multiples, orden-convergencia, criterios-parada]
+goals: [raiz]
 exams:
   - "Final junio 25-26 · Ej.4 (Newton dado, raíces múltiples)"
   - "Tercer parcial 22-23 · Ej.2 (Newton seguro)"

@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [df-centradas, derivar-tabla]
 related: [richardson, truncamiento-redondeo, edo-diferencias-finitas]
+goals: [derivar]
 exams:
   - "Parcial 1 24-25 · Ej.2b-g (atrasada de orden 2, error de redondeo y Richardson)"
   - "Final enero 24-25 · Ej.2a (adelantadas de orden 2 sobre medianas)"

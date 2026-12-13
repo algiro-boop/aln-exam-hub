@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [reducir-espacio-busqueda, sumas-prefijas]
+goals: [algoritmo]
 exams:
   - "Todos los ejercicios T1 de Parte 2 (tests con límite de ~20-25 s)"
 source: T1 Pensamiento algorítmico

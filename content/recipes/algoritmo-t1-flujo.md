@@ -9,6 +9,7 @@ tags: [algoritmos, fuerza bruta, verificacion, eficiencia, poda, tiempo]
 keywords: [explica las decisiones de diseño, tests por orden de magnitud, tiempo razonable, primero fuerza bruta, comprobar con los ejemplos, optimizar]
 exams:
   - "Todos los Ej.1 de los primeros parciales (22-23 a 25-26) y el simulacro 26-27"
+goals: [algoritmo]
 pipeline: fuerza bruta → ejemplos → tiempo → poda/estructura → validar → caso grande
 ---
 Ejemplo inventado: contar pares $(i<j)$ de una lista cuya suma es múltiplo de $m$.

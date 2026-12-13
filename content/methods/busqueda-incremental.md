@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [biseccion, scipy-raices]
 related: [raiz-de-datos, newton-raphson, newton-raices-multiples]
+goals: [raiz, todas-las-soluciones, cruce-umbral]
 exams:
   - "Uso auxiliar en T5: obtener intervalos iniciales para los métodos cerrados (T5 Búsqueda de raíces)"
 source: T5 Búsqueda de raíces (incremental_root_search)

@@ -9,6 +9,7 @@ tags: [raices, datos, newton, diferencias finitas, nodos, salvaguardas]
 keywords: [newton no es aplicable directamente, trabajar con los nodos de la discretizacion, diferencias centradas de segundo orden, limitar el numero de iteraciones, ciclo entre nodos]
 exams:
   - "Final junio 22-23 · Ej.1 (método JFS)"
+goals: [raiz]
 pipeline: (x, y) → DF centrada en nodo → paso Newton → nodo más cercano → parar/ciclo → comparar
 ---
 ### Datos

@@ -9,6 +9,7 @@ tags: [raices, acotar, refinar, busqueda incremental, newton]
 keywords: [todas las raices en el intervalo, cuantas soluciones tiene, acotar y refinar, raices dobles]
 exams:
   - "Patrón de T5 (acotar + refinar)"
+goals: [raiz, todas-las-soluciones]
 pipeline: barrido con paso dx → intervalos con cambio de signo → refinar → verificar
 ---
 ### Función y barrido → ficha:busqueda-incremental

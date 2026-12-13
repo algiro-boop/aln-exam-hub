@@ -18,6 +18,7 @@ solves:
 simpler: []
 alternatives: [gauss-legendre, simpson]
 related: []
+goals: [integrar]
 exams: []
 source: T3 Ejercicios (Ej. 50, cambio x = 1/t con Simpson)
 priority: 3

@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [biseccion, newton-raphson, secante]
 related: [busqueda-incremental, orden-convergencia]
+goals: [raiz]
 exams:
   - "Uso habitual para verificar las implementaciones propias en los ejercicios T5"
 source: Documentación de SciPy; T5 (verificación)

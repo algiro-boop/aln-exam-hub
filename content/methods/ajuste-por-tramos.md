@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [integrar-datos-ruido, regresion-lineal]
 related: [interpolacion-lineal, derivar-datos-ruido]
+goals: [ajustar]
 exams:
   - "Parcial 3 25-26 · Ej.1 (señal en serrucho: segmentos, pendientes y área)"
   - "Final enero 23-24 · Ej.1c (simplified_interpolation con medias por subintervalo)"

@@ -21,6 +21,7 @@ solves:
 simpler: [interpolacion-lineal]
 alternatives: [hermite-a-trozos, interpolacion-lineal, lagrange]
 related: [derivar-interpolante, interpolacion-inversa]
+goals: [interpolar]
 exams:
   - "Parcial 3 25-26 · Ej.1a (¿spline sobre datos con saltos y ruido? No)"
   - "Parcial 3 24-25 · Ej.1d (interpolar para estimar en t = 1.1)"

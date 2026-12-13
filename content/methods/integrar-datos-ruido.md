@@ -20,6 +20,7 @@ solves:
 simpler: [trapecio]
 alternatives: [trapecio, integral-acumulada, ajuste-por-tramos]
 related: [derivar-datos-ruido, ajuste-polinomico, regresion-lineal]
+goals: [integrar, ajustar]
 exams:
   - "Parcial 2 22-23 · Ej.1 (rectas de regresión por subintervalo y áreas acumuladas)"
   - "Parcial 3 25-26 · Ej.1c (área de una señal en serrucho por tramos)"

@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [reducir-espacio-busqueda]
 related: [medir-tiempo-complejidad, busqueda-binaria]
+goals: [algoritmo]
 exams:
   - "Primer parcial 22-23 · Ej.1 (producto de primos consecutivos ≤ n, hasta 10¹⁶)"
   - "Primer parcial 24-25 · Prob.1 (fórmula cuadrática que genera primos)"

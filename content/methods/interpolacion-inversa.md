@@ -19,6 +19,7 @@ solves:
 simpler: [interpolacion-lineal]
 alternatives: [raiz-de-datos]
 related: [biseccion]
+goals: [cruce-umbral, interpolar]
 exams: []
 source: T3 Ejercicios (Ej. 6, interpolación inversa para hallar raíces) y T5 Ejercicios (Ej. 14)
 priority: 2

@@ -20,6 +20,7 @@ solves:
 simpler: [interpolacion-lineal]
 alternatives: [interpolacion-inversa, spline-cubico, busqueda-incremental]
 related: [newton-raphson, df-centradas, newton-sin-derivada]
+goals: [raiz, cruce-umbral]
 exams:
   - "Final junio 22-23 · Ej.1 (método JFS sobre datos discretos)"
 source: T5 Búsqueda de raíces + T3 (interpolación, diferencias finitas); patrón de examen Parte 2

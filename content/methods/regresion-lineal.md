@@ -21,6 +21,7 @@ solves:
 simpler: []
 alternatives: [ajuste-polinomico, linealizacion, calidad-ajuste]
 related: [derivar-tabla, integral-acumulada]
+goals: [ajustar]
 exams:
   - "Parcial 2 22-23 · Ej.2 y Simulacro parcial 2 2026 · Ej.1b (dσ/dε = a + bσ)"
   - "Parcial 3 22-23 · Ej.3 (∫r dt = a + b r)"

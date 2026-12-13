@@ -9,6 +9,7 @@ tags: [interpolar, condicionamiento, vandermonde, sistema lineal, lagrange]
 keywords: [matriz de vandermonde, numero de condicion crece con n, cifras perdidas, comparar con lagrange, coeficientes del polinomio]
 exams:
   - "Primer parcial 25-26 · Ej.2 (interpolación polinómica y condicionamiento)"
+goals: [condicionamiento, interpolar]
 pipeline: nodos → V → resolver → cond(V) frente a n → comparar con baricéntrica
 ---
 ### Sistema de Vandermonde → ficha:vandermonde

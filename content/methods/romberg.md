@@ -22,6 +22,7 @@ solves:
 simpler: [trapecio]
 alternatives: [simpson, gauss-legendre]
 related: [richardson, trapecio]
+goals: [integrar]
 exams:
   - "Parcial 2 24-25 · Ej.2 (trapecio → Richardson → extrapolación recursiva)"
   - "Simulacro parcial 2 2026 · Ej.2 (el mismo esquema)"

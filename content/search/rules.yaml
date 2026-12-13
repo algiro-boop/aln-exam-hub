@@ -113,7 +113,7 @@
 - id: optimo-con-datos
   all: ['maxim|minim|optim|mas (alt|baj)|(mayor|menor) (valor|temperatura|altura|nivel)']
   any: ['datos', 'tabla', 'nodos', 'discret', 'medid', 'registrad', 'cada (hora|minuto|segundo|dia)']
-  none: ['minimos cuadrados', 'maximo de iteraciones']
+  none: ['minimos cuadrados', 'maximo de iteraciones', 'ajust', 'parabola', 'polinomio', 'polyfit']
   boost: {optimo-datos-discretos: 6, derivar-tabla: 2, spline-cubico: 2}
   reason: "Óptimo de datos: interpola (spline) o usa DF para f' y f'', y aplica Newton a f'."
   feature: "óptimo de datos tabulados"
@@ -586,3 +586,49 @@
   penalize: {descenso-gradiente: 6, minimizar-perdida-gradiente: 4}
   reason: "Esto es del Tema 4 (sistemas lineales), que la app no cubre. Consulta tus apuntes del Tema 4."
   feature: "Tema 4 (fuera del alcance)"
+
+# ------------------------------------------------------------------ umbrales, parte positiva y extremos de un ajuste
+# (generales: no dependen de la magnitud física ni de los números del enunciado)
+
+- id: parte-positiva
+  # max(f − u, 0), np.maximum(y − u, 0), «parte positiva», «exceso sobre…»: es una INTEGRAL, no optimización.
+  # (normalizeForRules ya ha reescrito max( → maxop( para que «maxim» no salte)
+  any: ['maxop\(.{1,60}, ?0 ?\)', 'maxop\( ?0 ?,', 'np\.maxop\(', 'parte positiva', 'exceso (sobre|por encima)', '(area|integral|energia|cantidad) .{0,40}por encima (del?|de la) (umbral|limite|nivel|valor)']
+  boost: {integral-parte-positiva: 10, exceso-sobre-umbral: 8, cruces-umbral: 3, trapecio: 2}
+  penalize: {newton-optimizacion: 5, optimo-datos-discretos: 5, seccion-aurea: 4, secante-optimizacion: 4, extremo-polinomio-ajustado: 3, descenso-gradiente: 3}
+  reason: "max(f − u, 0) es la parte positiva de cada valor (una operación, no «buscar un máximo»): integra el exceso añadiendo los cruces del umbral como nodos."
+  feature: "max(·, 0) → integral de la parte positiva (no es optimización)"
+
+- id: todos-los-cruces
+  all: ['umbral|alcanza|supera|vale|cruza|toma el valor|por encima|por debajo|es igual|rebasa|sobrepasa']
+  any: ['\btod[oa]s (los|las) (instantes|momentos|valores|puntos|veces|tiempos|intervalos|cruces|soluciones)', 'cada vez que', 'cuantas veces', 'todos los [a-z] (en los )?que', 'todas las [a-z] (en las )?que']
+  boost: {cruces-umbral: 8, busqueda-incremental: 2, exceso-sobre-umbral: 2}
+  penalize: {interpolacion-inversa: 8}
+  reason: "Piden TODAS las soluciones: recorre todos los tramos con cambio de signo; no te quedes con el primero. Si hay varias soluciones, x(y) no es una función: la interpolación inversa global no sirve."
+  feature: "todas las soluciones → todos los tramos con cruce"
+
+- id: variacion-lineal
+  # restricción explícita del enunciado: el modelo entre nodos es lineal
+  any: ['varia(n)? linealmente', 'variacion lineal', 'lineal(mente)? entre (nodos|mediciones|medidas|puntos|datos|muestras)', 'lineal a trozos', 'linealmente a trozos']
+  none: ['spline', 'cubic', 'compar']
+  boost: {interpolacion-lineal: 4, cruces-umbral: 3, integral-parte-positiva: 2}
+  penalize: {spline-cubico: 3, hermite-a-trozos: 2, lagrange: 2, interpolacion-inversa: 2}
+  reason: "El enunciado fija variación lineal entre nodos: interpola linealmente (no spline ni polinomio global)."
+  feature: "restricción: variación lineal entre nodos"
+
+- id: extremo-de-ajuste
+  # «ajusta una parábola … y halla su máximo»: el extremo es el del MODELO ajustado (vértice), no el de los datos
+  all: ['maxim|\bminim[oa]\b|vertice|\bextremo', 'parabola|polinomi|cuadratic|grado 2|segundo grado|polyfit']
+  none: ['error (relativo |absoluto )?maxim', 'maximo de iteraciones', 'grado maximo', 'maxima desviacion', 'interpolacion parabolica sucesiva', 'muller']
+  boost: {extremo-polinomio-ajustado: 8, ajuste-parabola-maximo: 8, ajuste-polinomico: 3}
+  penalize: {newton-optimizacion: 3, optimo-datos-discretos: 4, seccion-aurea: 2}
+  reason: "El máximo de un polinomio ajustado es analítico (vértice −b/2a; en general, raíces de p'): no hace falta iterar."
+  feature: "extremo de un polinomio ajustado → vértice"
+
+- id: intervalo-de-datos
+  # «solo los datos entre t = 3 y t = 7», «en el intervalo [3, 7]»: hay que filtrar antes de ajustar
+  all: ['ajust|minimos cuadrados|polyfit']
+  any: ['(solo|unicamente) (los|con los) (datos|puntos|valores)', 'datos (del|en el) intervalo', 'en el intervalo \[', 'entre (t|x) ?= ?-?\d', '(t|x) ?(∈|en) ?\[']
+  boost: {ajuste-parabola-maximo: 2, ajuste-polinomico: 1}
+  reason: "Ajuste restringido a un intervalo: filtra los datos con una máscara booleana antes de ajustar."
+  feature: "restricción: ajustar solo en un intervalo"

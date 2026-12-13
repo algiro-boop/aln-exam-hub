@@ -18,6 +18,7 @@ solves:
 simpler: [biseccion]
 alternatives: [biseccion, regula-falsi, scipy-raices]
 related: [orden-convergencia]
+goals: [raiz]
 exams:
   - "Teoría T5 (Parte 1); en Parte 2 aparece como alternativa de método cerrado"
 source: T5 Búsqueda de raíces (ridder)

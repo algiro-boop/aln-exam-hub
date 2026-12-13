@@ -17,6 +17,7 @@ export function AboutPage() {
         <li><strong>Sinónimos</strong> del lenguaje de los enunciados («distancia recorrida» → integral) y <strong>tolerancia a erratas</strong> (distancia de edición ≤ 2).</li>
         <li><strong>Reglas</strong> (expresiones regulares) que detectan patrones típicos (velocidad → distancia, datos con ruido, «¿cuándo alcanza…?», derivada ≈ 0 con Newton…), suman o restan puntos y explican el motivo.</li>
         <li><strong>Modelos explícitos</strong>: si el enunciado da una fórmula con parámetros (<code>R(x) = a + b·ln(x) + c·(ln x)²</code>), un analizador de expresiones decide si es lineal en los parámetros y en qué variable (<code>z = ln x</code>, <code>1/x</code>, <code>e^(−t)</code>…), si se linealiza con logaritmos o si es no lineal, y genera el código <code>polyfit</code> / <code>lstsq</code> / <code>curve_fit</code> adaptado. Ese modelo tiene prioridad sobre las recomendaciones genéricas, pero solo cuando el texto pide un ajuste.</li>
+        <li><strong>Objetivo matemático</strong> de cada apartado (integrar, integrar solo lo que supera un umbral, todos los cruces de un valor, extremo de un modelo o de unos datos, ajustar, comparar…). Fichas y recetas declaran qué objetivos resuelven y se ordenan con la misma medida; cada receta dice qué parte del apartado <strong>no</strong> resuelve. <code>max(f − u, 0)</code> y <code>np.maximum</code> se leen como una operación (parte positiva), no como «optimizar».</li>
       </ol>
       <p>Los enunciados largos se dividen en ejercicios y apartados; cada apartado se puntúa con su texto más el contexto común (con menos peso).</p>
       <h2>Verificación</h2>
@@ -27,6 +28,7 @@ export function AboutPage() {
       <h2>Limitaciones (léelas)</h2>
       <ul>
         <li>El buscador <strong>no entiende</strong> el enunciado: reconoce palabras y patrones. Si un apartado usa un vocabulario muy distinto, la recomendación puede fallar; por eso se muestran varias opciones con su justificación y las condiciones para elegir.</li>
+        <li>Los objetivos se detectan con patrones de texto: si la redacción no los nombra, la receta puede no aparecer o aparecer sin indicar qué falta. La comprobación de datos que suben y bajan solo lee listas entre corchetes.</li>
         <li>Las referencias a apartados («(a)», «2b)»…) se detectan al inicio de línea. Si pegas el texto sin saltos de línea, se analiza como un único bloque.</li>
         <li>No cubre el <strong>Tema 4</strong> (sistemas lineales: LU, Cholesky, Jacobi, Gauss-Seidel, gradiente conjugado…): se avisa cuando se detecta.</li>
         <li>Las referencias a exámenes indican dónde aparece un patrón; no se reproducen enunciados ni material docente.</li>

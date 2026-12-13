@@ -20,6 +20,7 @@ solves:
 simpler: [biseccion]
 alternatives: [biseccion, ridder, secante]
 related: [orden-convergencia, criterios-parada]
+goals: [raiz]
 exams:
   - "Simulacro parcial 1 2026-27 · Ej.2 (regula falsi, extremo fijo y variante con gamma)"
 source: T5 Búsqueda de raíces (reg_falsi); variante de Illinois: técnica de examen (extra respecto a la teoría)

@@ -19,6 +19,7 @@ solves:
 simpler: [newton-raphson]
 alternatives: [newton-raphson]
 related: [orden-convergencia]
+goals: [raiz, convergencia]
 exams:
   - "Ejercicios T5 (comparación de órdenes); no aparece en los exámenes Parte 2 revisados"
 source: T5 Ejercicios

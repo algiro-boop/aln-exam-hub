@@ -21,6 +21,7 @@ solves:
 simpler: [trapecio]
 alternatives: [trapecio, gauss-legendre, romberg]
 related: [gauss-legendre]
+goals: [integrar]
 exams:
   - "Final junio 25-26 · Ej.3b (comparar Gauss-Legendre con Simpson al mismo nº de evaluaciones)"
 source: T3_7 §1.3 (Regla de Simpson) y Ejercicio 2 (deducción de Simpson 1/3)

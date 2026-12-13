@@ -10,6 +10,7 @@ keywords: [datos con ruido, derivada de datos experimentales, la derivada direct
 exams:
   - "Final enero 24-25 · Ej.2 (medianas/ajuste antes de derivar)"
   - "Final enero 23-24 · Ej.1 (ajuste para datos masivos)"
+goals: [ajustar, derivar, integrar]
 pipeline: datos ruidosos → ajuste (polyfit) → R² → derivar/integrar el polinomio
 ---
 ### Datos sintéticos con ruido

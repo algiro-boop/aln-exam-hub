@@ -21,6 +21,7 @@ solves:
 simpler: [hermite-a-trozos]
 alternatives: [hermite-a-trozos, spline-cubico]
 related: [newton-diferencias-divididas]
+goals: [interpolar]
 exams:
   - "Final junio 22-23 · Ej.3b (dataset con y y y' → Hermite)"
   - "Final junio 25-26 · Ej.2 (Hermite cúbico a trozos)"

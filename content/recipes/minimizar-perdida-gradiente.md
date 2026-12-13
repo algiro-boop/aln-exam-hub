@@ -9,6 +9,7 @@ tags: [ajustar, no lineal, gradiente, optimizacion, perdida]
 keywords: [por que no se pueden usar las ecuaciones normales, funcion de perdida, gradiente numerico, tasa de aprendizaje, a cos(b x + c)]
 exams:
   - "Parcial 2 25-26 · Ej.2 (descenso de gradiente para un modelo con coseno)"
+goals: [ajustar, extremo-funcion]
 pipeline: modelo → pérdida → gradiente numérico → descenso → verificar con minimize
 ---
 ### Datos y pérdida → ficha:ajuste-no-lineal

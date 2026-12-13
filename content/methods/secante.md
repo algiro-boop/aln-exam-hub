@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [newton-raphson, regula-falsi, newton-sin-derivada]
 related: [secante-optimizacion, orden-convergencia, busqueda-parabolica]
+goals: [raiz]
 exams:
   - "Final enero 25-26 · Ej.2 (secante sobre f' para optimizar)"
   - "Final enero 22-23/23-24 · Ej.2 (variante de la secante con un solo punto)"

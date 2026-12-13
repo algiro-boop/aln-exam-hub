@@ -6,3 +6,4 @@ src/generated/
 __pycache__/
 .vite/
 tsconfig.tsbuildinfo
+.claude/

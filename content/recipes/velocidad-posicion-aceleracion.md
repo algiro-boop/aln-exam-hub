@@ -9,6 +9,7 @@ tags: [integrar, derivar, datos, velocidad, posicion, aceleracion, cinematica]
 keywords: [distancia recorrida a partir de la velocidad, posicion en cada instante, aceleracion en t, velocidad medida en instantes, x(t) = integral de v, a = dv/dt]
 exams:
   - "Patrón recurrente en Parte 2 de T3 (cinemática con datos tabulados)"
+goals: [integrar, derivar]
 pipeline: datos v(t) → integrar (trapecio/acumulada) → derivar (DF) → evaluar fuera de nodos (spline)
 ---
 Datos inventados: velocidad de un vehículo medida cada 2 s (no equiespaciada al final).

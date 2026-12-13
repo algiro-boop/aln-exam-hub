@@ -9,6 +9,7 @@ tags: [errores, orden, diferencias finitas, h optimo, redondeo, truncamiento]
 keywords: [comprueba que la formula es de orden 2, pendiente en escala logaritmica, h optimo, error relativo frente a la exacta]
 exams:
   - "Primer parcial 24-25 · Ej.2 (DF atrasadas de orden 2, redondeo y h)"
+goals: [error, derivar, comparar-metodos]
 pipeline: fórmula + exacta → errores para varios h → pendiente (orden) → mínimo (h óptimo)
 ---
 ### Fórmula y valor exacto → ficha:df-adelantadas-atrasadas

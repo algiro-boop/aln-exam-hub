@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [regula-falsi, ridder, newton-seguro, scipy-raices]
 related: [busqueda-incremental, criterios-parada, orden-convergencia]
+goals: [raiz, cruce-umbral]
 exams:
   - "Simulacro parcial 1 2026-27 · Ej.2 (comparar iteraciones con bisección)"
   - "Tercer parcial 22-23 · Ej.2 (bisección como respaldo de Newton)"

@@ -9,6 +9,7 @@ tags: [derivar, regresion, ley lineal, constantes, diferencias finitas]
 keywords: [dsigma/depsilon = a + b sigma, modulo tangente, determinar a y b, derivada de segundo orden, regresion lineal de la derivada frente a la magnitud]
 exams:
   - "Simulacro parcial 2 2026-27 · Ej.1 y Parcial 2 22-23 · Ej.2 (módulo tangente)"
+goals: [ajustar, derivar]
 pipeline: (X, Y) → Y' por DF orden 2 → regresión Y' frente a Y → a, b → validar
 ---
 Datos inventados: tensión-deformación de un material que cumple $d\sigma/d\varepsilon=a+b\sigma$.

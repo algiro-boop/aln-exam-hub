@@ -19,6 +19,7 @@ solves:
 simpler: [secante]
 alternatives: [secante, newton-raphson]
 related: [orden-convergencia, cancelacion-catastrofica, newton-diferencias-divididas]
+goals: [raiz]
 exams:
   - "Tercer parcial 25-26 · Ej.2 (implementar la búsqueda parabólica)"
 source: Método descrito en el enunciado del examen (no visto en clase); se resuelve con T5 + diferencias divididas de T3

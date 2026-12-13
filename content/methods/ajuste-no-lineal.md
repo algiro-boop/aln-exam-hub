@@ -20,6 +20,7 @@ solves:
 simpler: [linealizacion]
 alternatives: [descenso-gradiente, secante-optimizacion, linealizacion]
 related: [newton-optimizacion, calidad-ajuste]
+goals: [ajustar]
 exams:
   - "Parcial 2 25-26 · Ej.2 (a cos(bx+1) − 1/5 con descenso de gradiente)"
   - "Final enero 25-26 · Ej.2c (A e^(−λt): A*(λ) y secante sobre S*(λ))"

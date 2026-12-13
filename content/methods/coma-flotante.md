@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: []
 related: [epsilon-maquina, conversion-binaria, cancelacion-catastrofica]
+goals: [coma-flotante]
 exams:
   - "Teoría y ejercicios T2 (Parte 1 principalmente)"
 source: T2_2 Representación numérica

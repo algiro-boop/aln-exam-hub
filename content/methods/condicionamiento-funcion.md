@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [condicionamiento-matriz, estabilidad-algoritmos, cancelacion-catastrofica, propagacion-errores]
+goals: [condicionamiento]
 exams:
   - "Teoría T2 (Parte 1) y Primer parcial 25-26 · Ej.2 (condicionamiento en interpolación)"
 source: T2_3 Estabilidad y condicionamiento

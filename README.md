@@ -70,8 +70,14 @@ Todo se precalcula en `npm run content` (`scripts/build-content.ts`), que genera
    - no lineal → `curve_fit`.
 
    La ficha correspondiente tiene prioridad sobre las genéricas, y la página «Ayúdame» muestra los pasos y el código adaptado. Las letras distintas de la variable son parámetros; `x0`, `x2`… son datos del enunciado, y `f(x)` es una función dada.
-7. **Divide el enunciado** en ejercicios y apartados (`(a)`, `a)`, `2b)`, `**(c)**`, «Apartado c»). Cada apartado se puntúa con su texto y con el preámbulo común, que pesa menos.
-8. Marca la consulta como **ambigua** si los dos primeros métodos están a menos del 15 % de distancia, y muestra «Elige esta ficha si…» para cada uno.
+7. Detecta el **objetivo matemático** de cada apartado (`content/search/goals.yaml`): integrar, integrar solo la parte que supera un umbral, hallar dónde se alcanza un valor, todas las soluciones, extremo de una función o modelo, extremo de unos datos, ajustar, comparar métodos, etc. Cada ficha y cada receta declara en su cabecera `goals:` los objetivos que resuelve (la compilación falla si falta). Con eso:
+   - fichas y recetas se puntúan con **la misma medida**: suman por cada objetivo pedido que resuelven y restan si solo coinciden en palabras;
+   - una receta que no resuelve el objetivo de la primera ficha no se muestra como «receta relacionada»; si ninguna encaja, la app lo dice;
+   - cada receta indica qué resuelve y qué **no resuelve** del apartado, y con qué ficha completarlo;
+   - `max(f − u, 0)`, `\max\{…\}` y `np.maximum` se tratan como una **operación entre valores** (parte positiva), no como «buscar un máximo»: la optimización solo se recomienda cuando se pide maximizar o el extremo de una función, un modelo o unos datos;
+   - si el enunciado trae listas de datos que suben y bajan y se pregunta dónde se alcanza un valor, se avisa de que la interpolación inversa global no sirve y se recomiendan los cruces tramo a tramo.
+8. **Divide el enunciado** en ejercicios y apartados (`(a)`, `a)`, `2b)`, `**(c)**`, «Apartado c»). Cada apartado se puntúa con su texto y con el preámbulo común, que pesa menos.
+9. Marca la consulta como **ambigua** si los dos primeros métodos están a menos del 15 % de distancia, y muestra «Elige esta ficha si…» para cada uno.
 
 ## Cómo ampliar el contenido
 
@@ -130,6 +136,9 @@ Están en [`docs/VALIDACION.md`](docs/VALIDACION.md) y en la página «Cómo fun
 - el buscador reconoce palabras y patrones, pero **no entiende** el enunciado;
 - con vocabulario muy distinto al del temario puede fallar (una tanda de control sin ajustar acertó 6 de 12; tras ampliar las reglas, 12 de 12);
 - por eso siempre muestra varias opciones con su justificación;
+- los objetivos se detectan con expresiones regulares: con una redacción que no los nombre («¿qué cantidad se acumula mientras está por encima?») pueden no detectarse; entonces la puntuación es la de siempre (BM25 + reglas) y la receta puede no aparecer;
+- una receta cubre los objetivos que declara su cabecera, no comprueba datos concretos (por ejemplo, si el intervalo de ajuste contiene suficientes puntos);
+- la comprobación de monotonía solo lee listas escritas entre corchetes con al menos 4 números;
 - el reconocedor de modelos entiende fórmulas escritas con `+ − · / ^`, `ln`, `log`, `exp`, `e^`, `√`, funciones trigonométricas, Unicode (`²`, `·`, `λ`) y LaTeX sencillo. Con notación muy distinta (por ejemplo, sumatorios `Σ a_k x^k`) no detecta el modelo y la app vuelve a las reglas generales.
 
 ## Estructura

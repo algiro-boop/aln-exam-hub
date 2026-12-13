@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [coma-flotante, epsilon-maquina]
+goals: [coma-flotante]
 exams:
   - "Teoría y ejercicios T2 (Parte 1)"
 source: T2_2 Representación numérica

@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [medir-tiempo-complejidad]
 related: [reducir-espacio-busqueda]
+goals: [algoritmo]
 exams:
   - "Simulacro parcial 1 2026-27 · Ej.1 (periodos con balance dado)"
 source: T1 Pensamiento algorítmico (sumas de ventanas)

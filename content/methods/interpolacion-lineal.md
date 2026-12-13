@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [spline-cubico, lagrange, newton-diferencias-divididas]
 related: [interpolacion-inversa]
+goals: [interpolar]
 exams:
   - "Parcial 1 22-23 · Ej.2c (valor en nodos fantasma por interpolación lineal)"
   - "Parcial 3 23-24 · Ej.1b (interpolación escalonada definida en el enunciado)"

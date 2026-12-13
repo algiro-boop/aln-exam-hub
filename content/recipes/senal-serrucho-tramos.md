@@ -9,6 +9,7 @@ tags: [ajustar, tramos, discontinuidad, integrar, regresion]
 keywords: [detectar automaticamente las discontinuidades, pendiente de cada segmento, area total sin los saltos, numero de ciclos]
 exams:
   - "Parcial 3 25-26 · Ej.1 (señal en serrucho)"
+goals: [ajustar, integrar]
 pipeline: datos → np.diff + umbral → segmentos → recta por segmento → integral por tramos
 ---
 ### Datos

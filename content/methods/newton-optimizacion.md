@@ -20,6 +20,7 @@ solves:
 simpler: [secante-optimizacion]
 alternatives: [secante-optimizacion, seccion-aurea, descenso-gradiente]
 related: [newton-raphson, df-centradas, derivar-tabla, ajuste-no-lineal]
+goals: [extremo-funcion]
 exams:
   - "Final enero 25-26 · Ej.2a (newton_optimize)"
   - "Tercer parcial 23-24 · Ej.1 (óptimo de una función dada por datos discretos)"

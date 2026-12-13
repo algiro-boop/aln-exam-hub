@@ -9,6 +9,7 @@ tags: [integrar, acumulada, regresion, ley lineal, constantes]
 keywords: [integral de r dt = a + b r, integral acumulada, cumulative_trapezoid, regresion lineal de la integral]
 exams:
   - "Parcial 3 22-23 · Ej.3 (∫ r dt = a + b r)"
+goals: [integrar, ajustar]
 pipeline: (t, y) → integral acumulada (trapecio) → regresión frente a y → a, b
 ---
 ### Datos

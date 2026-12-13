@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: []
 related: [primos-criba, digitos-y-particiones, medir-tiempo-complejidad, memoizacion-dp]
+goals: [algoritmo]
 exams:
   - "Primer parcial 25-26 · Ej.1 (números Z: solo cuadrados y propiedad del 9)"
   - "Primer parcial 24-25 · Prob.1 (acotar a y b; b primo)"

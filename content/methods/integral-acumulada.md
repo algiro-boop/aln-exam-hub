@@ -21,6 +21,7 @@ solves:
 simpler: [trapecio]
 alternatives: [trapecio, integrar-datos-ruido]
 related: [derivar-tabla]
+goals: [integrar]
 exams:
   - "Parcial 3 24-25 · Ej.1a (posición en cada instante, x(0)=0)"
   - "Parcial 2 22-23 · Ej.1b (áreas parciales acumuladas)"

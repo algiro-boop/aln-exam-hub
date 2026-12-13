@@ -1,9 +1,9 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { CodeBlock, escapeHtml } from '../components/CodeBlock';
 import { ResultCard } from '../components/ResultCard';
-import { engine, methodById } from '../data';
+import { engine, methodById, recipeById } from '../data';
 import type { Route } from '../router';
-import type { SearchResult } from '../search/engine';
+import type { Hit, SearchResult } from '../search/engine';
 import type { DetectedModel } from '../search/model';
 import { recordHistory } from '../storage';
 
@@ -28,6 +28,12 @@ function Notices({ r }: { r: SearchResult }) {
       {r.corrections.length > 0 && (
         <div className="notice">
           Interpretado: {r.corrections.map((c) => `«${c.from}» → «${c.to}»`).join(', ')}
+        </div>
+      )}
+      {r.goals.length > 0 && (
+        <div className="chips">
+          <span className="muted">Qué pide:</span>
+          {r.goals.map((g) => <span key={g} className="chip goal">{engine.goalLabel.get(g) ?? g}</span>)}
         </div>
       )}
       {r.features.length > 0 && (
@@ -104,9 +110,21 @@ function Ambiguity({ r }: { r: SearchResult }) {
   );
 }
 
+/** Para cada objetivo pedido, la primera ficha recomendada que lo resuelve (para completar recetas parciales). */
+function complementsOf(r: SearchResult): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const g of r.goals) {
+    const h = r.hits.find((x: Hit) => x.kind === 'method' && x.covers.includes(g));
+    if (h) out.set(g, h.id);
+  }
+  return out;
+}
+
 function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: SearchResult; nMethods?: number; nRecipes?: number; compact?: boolean }) {
   const methods = r.hits.filter((h) => h.kind === 'method').slice(0, nMethods);
-  const recipes = r.hits.filter((h) => h.kind === 'recipe').slice(0, nRecipes);
+  // solo recetas del mismo objetivo que la primera ficha; si no hay, se dice
+  const recipes = r.hits.filter((h) => h.kind === 'recipe' && h.aligned).slice(0, nRecipes);
+  const noRecipe = !recipes.length && r.hits.some((h) => h.kind === 'method');
   const top = Math.max(...r.hits.slice(0, 1).map((h) => h.score), 1);
   const weak = methods.length > 0 && methods[0].score < 7 && r.features.length === 0;
   if (!methods.length && !recipes.length) {
@@ -122,10 +140,13 @@ function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: Search
       <ModelPanel models={r.models} />
       {weak && <div className="notice">Coincidencia débil: los resultados son orientativos. Añade qué datos tienes y qué te piden.</div>}
       <Ambiguity r={r} />
+      {noRecipe && !compact && (
+        <p className="small muted">Ninguna receta paso a paso resuelve este apartado: usa directamente la ficha recomendada.</p>
+      )}
       {recipes.length > 0 && !compact && (
         <section>
           <h3 className="sub">Recetas paso a paso sugeridas</h3>
-          <div className="cards">{recipes.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} />)}</div>
+          <div className="cards">{recipes.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} complements={complementsOf(r)} />)}</div>
         </section>
       )}
       <section>
@@ -134,7 +155,8 @@ function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: Search
       </section>
       {compact && recipes.length > 0 && (
         <p className="small">
-          Receta relacionada: <a href={`#/receta/${recipes[0].id}`}>{recipes[0].id.replace(/-/g, ' ')}</a>
+          Receta relacionada: <a href={`#/receta/${recipes[0].id}`}>{recipeById.get(recipes[0].id)?.title ?? recipes[0].id}</a>
+          {recipes[0].missing.length > 0 && <> (no resuelve: {recipes[0].missing.map((g) => engine.goalLabel.get(g) ?? g).join(', ')})</>}
         </p>
       )}
     </>
@@ -215,6 +237,12 @@ export function HelpPage({ route }: { route: Route }) {
                           <button className="linklike" onClick={() => setTab(i)}>Ver código adaptado</button>
                         </p>
                       )}
+                      {p.result.goals.length > 0 && (
+                        <div className="chips">
+                          <span className="muted">Pide:</span>
+                          {p.result.goals.map((g) => <span key={g} className="chip goal">{engine.goalLabel.get(g) ?? g}</span>)}
+                        </div>
+                      )}
                       {p.result.features.length > 0 && (
                         <div className="chips">{p.result.features.map((f) => <span key={f} className="chip">{f}</span>)}</div>
                       )}
@@ -223,6 +251,20 @@ export function HelpPage({ route }: { route: Route }) {
                           <li key={h.id}><a href={`#/metodo/${h.id}`}>{methodById.get(h.id)!.title}</a><span className="muted"> — {methodById.get(h.id)!.summary.slice(0, 110)}…</span></li>
                         ))}
                       </ol>
+                      {(() => {
+                        const rec = p.result.hits.find((h) => h.kind === 'recipe' && h.aligned);
+                        if (!rec) return <p className="small muted">Receta: ninguna específica para este apartado (usa la ficha).</p>;
+                        return (
+                          <p className="small">
+                            Receta: <a href={`#/receta/${rec.id}`}>{recipeById.get(rec.id)?.title ?? rec.id}</a>
+                            {rec.missing.length ? (
+                              <span className="warn-text"> — no resuelve: {rec.missing.map((g) => engine.goalLabel.get(g) ?? g).join(', ')}</span>
+                            ) : (
+                              <span className="muted"> — cubre todo el apartado</span>
+                            )}
+                          </p>
+                        );
+                      })()}
                     </section>
                   ))}
                 </div>

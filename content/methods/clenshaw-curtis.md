@@ -19,6 +19,7 @@ solves:
 simpler: [gauss-legendre]
 alternatives: [gauss-legendre]
 related: [gauss-legendre]
+goals: [integrar]
 exams:
   - "Parcial 2 25-26 · Ej.1 (implementar y comprobar exactitud con monomios)"
 source: Exámenes Parte 2 (método introducido en el propio enunciado); comparación con T3_7 §2

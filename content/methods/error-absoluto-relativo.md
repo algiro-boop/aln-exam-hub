@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: []
 related: [propagacion-errores, truncamiento-redondeo, epsilon-maquina]
+goals: [error, comparar-metodos]
 exams:
   - "Primer parcial 23-24 · Ej.2 y Tercer parcial 22-23 · Ej.1 (error relativo máximo frente a la solución exacta)"
 source: T2_1 Medida del error

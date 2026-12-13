@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [regresion-lineal, ajuste-polinomico]
 related: [ajuste-no-lineal]
+goals: [ajustar, comparar-metodos]
 exams:
   - "Final junio 22-23 · Ej.3 (sugerir el método de ajuste para 4 datasets)"
 source: T3_5 (Evaluación de la calidad de un ajuste, R², validación cruzada, Ridge); T3 Ejercicios 26-27 (Anscombe, outliers)

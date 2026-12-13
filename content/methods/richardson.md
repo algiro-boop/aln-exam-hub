@@ -20,6 +20,7 @@ solves:
 simpler: [df-centradas]
 alternatives: [romberg]
 related: [romberg, df-adelantadas-atrasadas, truncamiento-redondeo]
+goals: [error, integrar, derivar]
 exams:
   - "Parcial 1 24-25 · Ej.2g (Richardson sobre DF atrasada de orden 2)"
   - "Parcial 2 24-25 · Ej.2 (versión para integrales)"

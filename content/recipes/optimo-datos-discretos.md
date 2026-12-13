@@ -9,6 +9,7 @@ tags: [optimizacion, datos, derivar, newton, spline, maximo, minimo]
 keywords: [cuando es maxima, valor minimo de los datos, optimo entre nodos, newton para optimos con datos discretos, derivada cero]
 exams:
   - "Tercer parcial 23-24 · Ej.1 (óptimo de datos discretos con Newton)"
+goals: [extremo-datos, extremo-funcion, derivar]
 pipeline: datos → spline (o DF) → f' y f'' → Newton sobre f' → clasificar
 ---
 ### Datos

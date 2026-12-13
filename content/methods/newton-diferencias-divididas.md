@@ -20,6 +20,7 @@ solves:
 simpler: [lagrange]
 alternatives: [lagrange, neville, vandermonde]
 related: [hermite, runge-chebyshev]
+goals: [interpolar]
 exams:
   - "Parcial 3 24-25 · Ej.1d (coeffts / eval_newton_poly para estimar la aceleración)"
   - "Parcial 2 23-24 · Ej.1 (comparar el método de Newton con el «Power method»)"

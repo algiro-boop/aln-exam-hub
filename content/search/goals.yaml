@@ -1,0 +1,94 @@
+# Objetivos matemáticos: QUÉ pide un apartado, independientemente del contexto físico.
+#
+# - Se detectan con expresiones regulares sobre el texto normalizado (minúsculas, sin tildes;
+#   max(…, 0), min(…) y np.maximum se reescriben antes como «maxop(» / «minop(» para que no
+#   parezcan «buscar un máximo»).
+# - Cada ficha y cada receta declara en su frontmatter `goals:` qué objetivos resuelve.
+# - El motor puntúa fichas y recetas con los MISMOS objetivos detectados; una receta que no
+#   cubre alguno lo indica («No cubre: …»).
+# Campos: id, label, any (al menos una), all (todas), none (ninguna).
+
+- id: integrar
+  label: integrar (área, total acumulado)
+  any: ['integr', '\barea\b', '∫', 'distancia recorrida', 'espacio recorrido', '(total|cantidad) (acumulad|consumid|recorrid|vertid)', 'energia (total|consumida|acumulada|liberada)', 'trapecio', 'simpson', 'cuadratura', 'romberg']
+
+- id: integral-parte-positiva
+  label: integrar solo la parte que supera un umbral
+  all: ['integr|∫|\barea\b|energia|acumulad|trapecio|exceso']
+  any: ['maxop\(.{1,60}, ?0 ?\)', 'maxop\( ?0 ?,', 'parte positiva', 'exceso (sobre|por encima)', '(area|integral|energia|cantidad|tiempo) .{0,40}por encima (del?|de la) (umbral|limite|nivel|valor)', '\)\^\+', 'sobre el umbral']
+
+- id: derivar
+  label: derivar
+  any: ['deriv', 'aceleracion', 'pendiente', '(ritmo|tasa) de (cambio|variacion|crecimiento|calentamiento|enfriamiento)', 'velocidad de (calentamiento|enfriamiento|crecimiento|cambio|variacion)', 'diferencias finitas', 'velocidad .{0,40}(a partir|desde) .{0,10}posicion', 'f''\(', 'y''\(']
+  none: ['mediante diferencias finitas la edo', 'ecuacion diferencial']
+
+- id: interpolar
+  label: interpolar (valor entre nodos o polinomio que pasa por los datos)
+  any: ['interpol', 'spline', 'pasa por (todos )?los (puntos|nodos|datos)', 'polinomio que pasa', 'valor (intermedio|entre (dos )?nodos)', '(estim|aproxim|predic)\w* .{0,50}(a los|a las|en (t|x) ?=|para (t|x) ?=|en el instante) ?\d', 'lagrange', 'neville', 'hermite', 'vandermonde', 'chebyshev', 'varia linealmente', 'variacion lineal']
+
+- id: ajustar
+  label: ajustar un modelo por mínimos cuadrados
+  any: ['ajust', 'minimos cuadrados', 'regresi', 'polyfit', 'curve_fit', 'lstsq', 'ecuaciones normales', 'error cuadratic', 'recta (que mejor|de regresion|de mejor ajuste)', 'mejor (recta|curva|parabola) ', 'coeficiente de determinacion', '\br ?\^?2\b', '(estim|determin|calcul|obten|hall)\w* (los |las )?(valores de los )?(parametros|constantes|coeficientes) .{0,30}(datos|medid|experiment)', '(estim|determin|obten)\w* [a-z] y [a-z] (a partir|con|usando|mediante) (de )?(los )?(datos|medidas|mediciones)']
+
+- id: cruce-umbral
+  label: hallar dónde se alcanza un valor (umbral)
+  any: ['cuando (alcanza|llega|supera|vale|cruza|baja|sube|es igual|se hace|toma el valor)', 'umbral', 'en que (instante|instantes|momento|momentos|tiempo|punto|valores? de)', 'instantes? en (el|los) que', '(cruza|supera|alcanza|rebasa|sobrepasa) (el|un) (valor|nivel|limite)', 'valores? de [a-z] (en (los|las) )?que .{0,40}(vale|alcanza|es igual|supera)', 'toma el valor']
+
+- id: todas-las-soluciones
+  label: todas las soluciones (no solo la primera)
+  any: ['\btod[oa]s (los|las) (instantes|momentos|valores|raices|ceros|soluciones|cruces|puntos|veces|intervalos|tiempos)', 'cada vez que', 'cuantas veces', 'todas las raices', 'todos los cruces', 'todos los [a-z] (en los )?que', 'todas las [a-z] (en las )?que']
+
+- id: raiz
+  label: resolver una ecuación f(x) = 0
+  any: ['\braic', '\bceros? de\b', '\b[a-z]\([a-z]\) ?= ?0\b(?!\.\d)', 'ecuacion .{0,40}= ?0\b', 'resolv\w* (la )?ecuacion', 'solucion de la ecuacion', 'brentq', 'fsolve']
+
+# Un id puede repetirse: son formas alternativas de detectar el mismo objetivo.
+# Nombrar un método de raíces solo indica «raíz» si no se usa para optimizar (Newton sobre f').
+- id: raiz
+  label: resolver una ecuación f(x) = 0
+  any: ['biseccion', 'regula falsi', 'secante', 'newton', 'ridder', 'muller']
+  none: ['maxim', 'minim', 'optim', 'a la derivada', 'sobre la derivada', 'f'' ?= ?0', 'diferencias divididas', 'cotes', 'interpol', 'perdida']
+
+- id: extremo-funcion
+  label: máximo o mínimo de una función o de un modelo
+  any: ['maximiz', 'minimiz', 'optimiz', 'punto critico', 'f''\(x\) ?= ?0', '(maxim|minim|extremo|vertice|optimo)\w* (de|del|de la|de su) (la )?(funcion|modelo|parabola|polinomio|ajuste|curva|interpolante|spline|perdida|f\b)', '\b(su|el|un) (valor )?(maximo|minimo|vertice)\b', 'seccion aurea', 'descenso (de|por) gradiente']
+  none: ['minimos cuadrados$', '(numero|n) maximo de iteraciones']
+
+- id: extremo-datos
+  label: máximo o mínimo de unos datos tabulados
+  all: ['maxim|minim|optim|mas (alt|baj)|(mayor|menor) (valor|medida|registro|altura|nivel)']
+  any: ['datos', 'tabla', 'nodos', 'discret', 'medid', 'registrad', 'cada (hora|minuto|segundo|dia)', 'argmax', 'argmin']
+  none: ['ajust', 'minimos cuadrados', 'parabola', 'polinomio', 'modelo', 'iteraciones']
+
+- id: comparar-metodos
+  label: comparar métodos o resultados
+  any: ['compar', 'diferencia entre (los|las|ambos|ambas|el|la)', 'frente a', 'cual (es )?(mas|mejor) (preciso|exacto|rapido|eficiente)', 'que metodo (es )?(mejor|mas)', 'explica (la|por que) .{0,30}diferencia', 'que (diferencia|ventaja)']
+
+- id: error
+  label: medir o acotar un error
+  any: ['\berror', 'cota', 'cifras (significativas|correctas|exactas)', 'precision', 'exactitud']
+  none: ['error cuadratic', 'minimos cuadrados']
+
+- id: convergencia
+  label: orden o velocidad de convergencia
+  any: ['orden de convergencia', 'converg', 'iteraciones', 'log-?log', 'orden (del metodo|de la formula|empirico|de precision)', 'deduc\w* (el )?orden']
+
+- id: condicionamiento
+  label: condicionamiento o estabilidad
+  any: ['condicion', 'estab', 'sensib', 'perturb', 'cancelacion', 'mal condicionad']
+
+- id: coma-flotante
+  label: coma flotante, redondeo y representación
+  any: ['coma flotante', 'punto flotante', 'epsilon', 'binari', 'redondeo', 'truncamiento', 'ieee', 'mantisa', 'overflow', 'underflow', 'float', 'digitos (significativos|de precision)', 'pierde precision', 'perdida de precision', 'orden (en que|de) (se )?sum', 'sumar muchos']
+
+- id: algoritmo
+  label: diseñar un algoritmo eficiente (Tema 1)
+  any: ['complejidad', '\beficien', 'algoritmo (eficiente|rapido|que (cuente|encuentre|recorra))', 'o\(n', '\bprimos?\b', 'subsecuencia', 'memoiz', 'recursi', 'fuerza bruta', 'operaciones? (minimo|minimas)', 'tiempo de ejecucion', 'perf_counter', 'millon(es)? de (valores|elementos|datos|numeros)', 'periodos? (de dias )?consecutivos', 'sumas? prefij']
+
+- id: incertidumbre
+  label: propagar la incertidumbre de los datos
+  any: ['incertidumbre', 'monte ?carlo', 'propagacion de (errores|la incertidumbre)', 'ruido (aleatorio|gaussiano) en (los datos|las medidas)', 'intervalo de confianza', 'desviacion tipica']
+
+- id: edo
+  label: ecuación diferencial
+  any: ['ecuacion diferencial', '\bedo\b', "y'' ?=", 'problema de contorno', 'condiciones de contorno', 'problema de valor inicial']

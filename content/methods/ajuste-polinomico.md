@@ -20,6 +20,7 @@ solves:
 simpler: [regresion-lineal]
 alternatives: [ajuste-combinacion-lineal, linealizacion, regresion-lineal]
 related: [calidad-ajuste, derivar-datos-ruido, integrar-datos-ruido]
+goals: [ajustar]
 exams:
   - "Final enero 23-24 · Ej.1b (¿qué método para 200 datos? ajuste)"
   - "Final junio 22-23 · Ej.3 (elegir método de ajuste por dataset)"

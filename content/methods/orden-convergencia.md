@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [newton-raphson, secante, biseccion, newton-raices-multiples, criterios-parada]
+goals: [convergencia, error]
 exams:
   - "Final enero 25-26 · Ej.2 (estimar p con la fórmula de los pasos)"
   - "Simulacro parcial 1 2026-27 · Ej.2 (orden del método con gamma)"

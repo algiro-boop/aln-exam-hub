@@ -33,6 +33,7 @@ export interface MethodDoc {
   alternatives: string[]; // ids de alternativas
   related: string[]; // ids relacionados
   exams: string[]; // apariciones en exámenes (referencia, sin enunciado)
+  goals: string[]; // objetivos que resuelve (content/search/goals.yaml)
   source: string; // referencia a los apuntes
   priority: number; // 1 = aparece mucho en examen, 3 = poco
   extra?: string; // nota si es técnica adicional fuera del temario
@@ -61,6 +62,7 @@ export interface RecipeDoc {
   tags: string[];
   keywords: string[];
   exams: string[];
+  goals: string[]; // objetivos que resuelve
   pipeline: string; // «Datos → ajustar → derivar → …»
   intro: string; // HTML
   steps: RecipeStep[];
@@ -96,6 +98,8 @@ export interface IndexDoc {
   len: number; // longitud ponderada del documento
   tf: Record<string, number>; // frecuencias ponderadas por campo
   prio: number; // 1 = muy frecuente en examen … 3 = poco (desempata)
+  goals: string[]; // objetivos matemáticos que resuelve (content/search/goals.yaml)
+  simpler?: string[]; // fichas más sencillas (solo métodos)
 }
 
 export interface SynonymEntry {
@@ -122,4 +126,14 @@ export interface SearchIndex {
   vocab: string[];
   synonyms: SynonymEntry[];
   rules: Rule[];
+  goals: Goal[];
+}
+
+/** Objetivo matemático de un apartado (integrar, todos los cruces, extremo de un modelo…). */
+export interface Goal {
+  id: string;
+  label: string;
+  all: string[];
+  any?: string[];
+  none?: string[];
 }

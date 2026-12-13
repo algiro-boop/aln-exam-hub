@@ -17,6 +17,10 @@ Evaluación hecha con el **texto original** de los apartados de las Partes 2 de 
 | Conjunto secundario (apartados no usados de ejercicios usados) | primera ejecución (ya con el aviso de Tema 4 corregido) | 27/34 | 6/34 | 1/34 | 3 |
 | Conjunto principal (ejercicios nunca usados) | tras las correcciones | 17/23 | 6/23 | 0/23 | 5 |
 | Conjunto secundario (apartados no usados de ejercicios usados) | tras las correcciones | 28/34 | 6/34 | 0/34 | 3 |
+| Conjunto principal (ejercicios nunca usados) | con objetivos matemáticos (fichas y recetas alineadas) | 19/23 | 4/23 | 0/23 | 5 |
+| Conjunto secundario (apartados no usados de ejercicios usados) | con objetivos matemáticos | 28/34 | 6/34 | 0/34 | 3 |
+
+**Recetas**: en los 173 apartados con método de los exámenes evaluados, la primera receta resuelve el mismo objetivo que la primera ficha en el **83 %** de los casos (antes, 61 %). En el resto, la app no muestra receta como «relacionada» y lo dice, en vez de proponer una de otro problema.
 
 **Lectura**: en la primera ejecución, en **22 de 23** apartados del conjunto principal había una ficha adecuada entre las 3 primeras, pero solo en **15 de 23** era la primera. Hay que mirar siempre las 3 primeras recomendaciones, no solo la primera.
 
@@ -31,6 +35,10 @@ Con un enunciado nuevo de 5 apartados (horno + raíz de cos x − x), escrito de
 3. **El preámbulo común pesaba demasiado** en cada apartado: por ejemplo, salía el trapecio primero en un apartado que pide derivar. Ahora, si el apartado activa reglas propias, las reglas que solo vienen del preámbulo pesan menos.
 4. La regla de memoización («ya calculados») se activaba en interpolación.
 5. Contenido: la ficha de DF centradas no explicaba el atajo para un punto justo en medio de dos nodos.
+
+### Prueba con un ejercicio original de umbrales (todos los cruces, parte positiva, parábola)
+
+Un ejercicio propio con datos que suben y bajan y cuatro apartados destapó cuatro fallos generales: solo se daba el primer cruce; se proponía interpolación inversa global con datos no monótonos; `max(f − u, 0)` activaba recetas de optimización; y la receta mostrada no coincidía con la ficha. Se corrigió de forma general (objetivos matemáticos, lectura de `max(·, 0)` como operación, aviso de no monotonía y fichas y recetas nuevas: cruces de un umbral, integral de la parte positiva, extremo de un polinomio ajustado, ajuste de una parábola en un intervalo con su máximo). Las pruebas (`tests/goals.test.ts`) usan redacciones y magnitudes distintas a las del ejercicio, y los números de las plantillas se comprueban ejecutando Python.
 
 ### Lo que la app no hace (detectado en la evaluación)
 

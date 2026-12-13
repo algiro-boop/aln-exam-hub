@@ -20,7 +20,9 @@ export function normalize(s: string): string {
   return stripAccents(s.toLowerCase())
     .replace(/[’'`´]/g, ' ')
     .replace(/²/g, '2')
-    .replace(/³/g, '3');
+    .replace(/³/g, '3')
+    .replace(/∫/g, ' integral ')
+    .replace(/\\int(?![a-z])/g, ' integral ');
 }
 
 const SUFFIXES = [

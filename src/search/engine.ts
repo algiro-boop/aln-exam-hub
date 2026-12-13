@@ -12,7 +12,7 @@
 //
 // No hay llamadas de red ni modelos: todo es auditable en content/search/*.yaml.
 
-import type { Rule, SearchIndex, SynonymEntry } from '../types';
+import type { Goal, Rule, SearchIndex, SynonymEntry } from '../types';
 import { type DetectedModel, detectModels } from './model';
 import { editDistance, normalize, stripAccents, tokens } from './text';
 
@@ -25,6 +25,9 @@ export interface Hit {
   reasons: string[]; // explicaciones de reglas que han favorecido este resultado
   warnings: string[]; // reglas que lo han penalizado
   matched: string[]; // palabras de la consulta que coinciden con el documento
+  covers: string[]; // objetivos detectados que resuelve (ids)
+  missing: string[]; // objetivos detectados que NO resuelve (recetas)
+  aligned: boolean; // receta: resuelve el objetivo principal (el de la primera ficha)
 }
 
 export interface SearchResult {
@@ -36,6 +39,7 @@ export interface SearchResult {
   ambiguous: boolean; // las dos primeras fichas están muy igualadas
   outOfScope: boolean; // el texto parece del Tema 4
   models: DetectedModel[]; // modelos explícitos reconocidos (R(x) = a + b·ln x …)
+  goals: string[]; // objetivos matemáticos del apartado (ids de content/search/goals.yaml)
   empty: boolean; // no hay términos útiles
 }
 
@@ -65,19 +69,64 @@ const FUZZY_WEIGHT = 0.7;
 const PREFIX_WEIGHT = 0.5;
 const AMBIGUITY_RATIO = 0.85;
 const CONTEXT_MODEL_WEIGHT = 0.7;
+// Objetivos: la misma detección puntúa fichas y recetas.
+const GOAL_METHOD = 2.5; // por objetivo cubierto (máx. 2)
+const METHOD_OFF_GOAL = 2; // la ficha solo coincide en palabras, no en lo que se pide
+const GOAL_RECIPE = 3; // por objetivo cubierto (máx. 3)
+const RECIPE_OFF_GOAL = 5; // la receta resuelve otro problema
+const RECIPE_EXTRA_GOAL = 1; // la receta incluye pasos que no se piden (máx. 2)
+const RECIPE_OFF_PRIMARY = 6; // la receta no resuelve el objetivo de la primera ficha
+const RECIPE_FULL = 2; // resuelve todo lo que pide el apartado
+const RECIPE_MISSING_GOAL = 2; // por cada objetivo pedido que la receta no resuelve
 // El modelo solo cuenta si el texto pide un ajuste (no en «f(x) = …, halla la raíz», Richardson o interpolación).
 const FIT_CONTEXT =
   /ajust|minimos cuadrados|regresi|error cuadratic|(estim|determin|calcul|obten|hall)\w* (los |las |el )?(valores? (optimos? )?de (los )?)?(parametros?|coeficientes?|constantes?)/;
 // Para un apartado que usa el modelo del preámbulo basta con que lo nombre.
 const MODEL_PART = /ajust|minimos cuadrados|regresi|modelo|parametro|coeficiente|constante/;
 
-/** Normalización para reglas: como `normalize` pero conservando el apóstrofo (f'(x), y''). */
+/**
+ * Normalización para reglas: como `normalize` pero conservando el apóstrofo (f'(x), y'').
+ * max(a, b), min(a, b), \max{…} y np.maximum/np.minimum son OPERACIONES entre valores, no
+ * «buscar un máximo»: se reescriben como maxop( / minop( para que las reglas de optimización
+ * (que buscan «maxim», «minim») no se activen con ellas. np.max(y) (máximo de unos datos) se conserva.
+ */
 export function normalizeForRules(s: string): string {
   return stripAccents(s.toLowerCase())
     .replace(/[’`´]/g, "'")
     .replace(/²/g, '2')
     .replace(/³/g, '3')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\\([{}])/g, '$1')
+    .replace(/\\[,;!]/g, ' ')
+    .replace(/\\int(?![a-z])/g, ' integral ')
+    .replace(/\\(max|min)\b/g, '$1')
+    .replace(/\bnp\.(maximum|fmax)\s*\(/g, 'np.maxop(')
+    .replace(/\bnp\.(minimum|fmin)\s*\(/g, 'np.minop(')
+    .replace(/(?<!np\.)\bmax\s*[({]/g, 'maxop(')
+    .replace(/(?<!np\.)\bmin\s*[({]/g, 'minop(')
     .replace(/\s+/g, ' ');
+}
+
+/** Listas de números del enunciado ([30, 38, 49, …]) con al menos 4 valores. */
+export function numericLists(s: string): number[][] {
+  const out: number[][] = [];
+  for (const m of s.matchAll(/\[([^[\]]+)\]/g)) {
+    const parts = m[1].split(',').map((x) => x.trim());
+    if (parts.length < 4 || !parts.every((x) => /^[-+]?\d+(\.\d+)?(e[-+]?\d+)?$/i.test(x))) continue;
+    out.push(parts.map(Number));
+  }
+  return out;
+}
+
+/** ¿Los valores suben y bajan? (entonces x(y) no es una función). */
+export function isMonotone(v: number[]): boolean {
+  let up = false;
+  let down = false;
+  for (let i = 1; i < v.length; i++) {
+    if (v[i] > v[i - 1]) up = true;
+    if (v[i] < v[i - 1]) down = true;
+  }
+  return !(up && down);
 }
 
 export class SearchEngine {
@@ -86,6 +135,9 @@ export class SearchEngine {
   private dfMap: Record<string, number>;
   private n: number;
   private compiledRules: { rule: Rule; all: RegExp[]; any: RegExp[]; none: RegExp[] }[];
+  private compiledGoals: { goal: Goal; all: RegExp[]; any: RegExp[]; none: RegExp[] }[];
+  private docById: Map<string, SearchIndex['docs'][number]>;
+  readonly goalLabel: Map<string, string>;
 
   constructor(index: SearchIndex) {
     this.idx = index;
@@ -98,6 +150,27 @@ export class SearchEngine {
       any: (rule.any ?? []).map((p) => new RegExp(p)),
       none: (rule.none ?? []).map((p) => new RegExp(p)),
     }));
+    this.compiledGoals = (index.goals ?? []).map((goal) => ({
+      goal,
+      all: (goal.all ?? []).map((p) => new RegExp(p)),
+      any: (goal.any ?? []).map((p) => new RegExp(p)),
+      none: (goal.none ?? []).map((p) => new RegExp(p)),
+    }));
+    this.docById = new Map(index.docs.map((d) => [d.id, d]));
+    this.goalLabel = new Map((index.goals ?? []).map((g) => [g.id, g.label]));
+  }
+
+  /** Objetivos matemáticos que pide un texto (integrar, todos los cruces, extremo de un modelo…). */
+  detectGoals(text: string): string[] {
+    const nt = normalizeForRules(text);
+    const out: string[] = [];
+    for (const { goal, all, any, none } of this.compiledGoals) {
+      if (!all.every((r) => r.test(nt))) continue;
+      if (any.length && !any.some((r) => r.test(nt))) continue;
+      if (none.some((r) => r.test(nt))) continue;
+      if (!out.includes(goal.id)) out.push(goal.id);
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ términos de consulta
@@ -263,6 +336,21 @@ export class SearchEngine {
       features.unshift(`modelo ${m.formula} → ${m.familyLabel}`);
     }
 
+    // Objetivos del apartado (si el apartado no dice nada, los del contexto común).
+    let goals = this.detectGoals(segments[0]?.text ?? '');
+    if (!goals.length && segments.length > 1) goals = this.detectGoals(segments.slice(1).map((s) => s.text).join('\n'));
+    const G = new Set(goals);
+
+    // Datos que suben y bajan + «¿dónde alcanza…?»: la interpolación inversa global no es válida.
+    if (G.has('cruce-umbral') && numericLists(query).some((v) => !isMonotone(v))) {
+      const why = 'Los datos suben y bajan: x(y) no es una función, así que la interpolación inversa global no sirve. Busca el cruce tramo a tramo.';
+      boosts.set('interpolacion-inversa', (boosts.get('interpolacion-inversa') ?? 0) - 6);
+      push(warnings, 'interpolacion-inversa', why);
+      boosts.set('cruces-umbral', (boosts.get('cruces-umbral') ?? 0) + 3);
+      push(reasons, 'cruces-umbral', why);
+      features.push('datos no monótonos → cruces tramo a tramo');
+    }
+
     const lex = this.bm25(terms);
     const maxLex = Math.max(0, ...[...lex.values()].map((v) => v.score));
     const ids = new Set([...lex.keys(), ...[...boosts.entries()].filter(([, v]) => v > 0).map(([k]) => k)]);
@@ -277,9 +365,26 @@ export class SearchEngine {
       const r = boosts.get(id) ?? 0;
       // pequeño desempate por frecuencia en exámenes (no cambia órdenes claros)
       const p = prioOf.get(id) === 1 ? 0.8 : prioOf.get(id) === 2 ? 0.3 : 0;
-      const score = l + r + (l + r > 0 ? p : 0);
+      // Objetivos: misma medida para fichas y recetas (solo entre candidatos ya relevantes).
+      const dg = this.docById.get(id)?.goals ?? [];
+      const covers = dg.filter((g) => G.has(g));
+      const missing = kind === 'recipe' ? goals.filter((g) => !dg.includes(g)) : [];
+      let gpts = 0;
+      if (G.size && l + r > 0) {
+        if (kind === 'method') gpts = covers.length ? GOAL_METHOD * Math.min(covers.length, 2) : -METHOD_OFF_GOAL;
+        else {
+          const extra = dg.filter((g) => !G.has(g)).length;
+          gpts = covers.length
+            ? GOAL_RECIPE * Math.min(covers.length, 3) - RECIPE_EXTRA_GOAL * Math.min(extra, 2) + (missing.length ? -RECIPE_MISSING_GOAL * missing.length : RECIPE_FULL)
+            : -RECIPE_OFF_GOAL;
+        }
+      }
+      const score = l + r + gpts + (l + r > 0 ? p : 0);
       if (score <= 0.5) continue;
       hits.push({
+        covers,
+        missing,
+        aligned: true,
         id,
         kind,
         score,
@@ -292,6 +397,26 @@ export class SearchEngine {
     }
     hits.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 
+    // Fichas y recetas, un mismo objetivo: el principal es el que resuelve la primera ficha
+    // (dentro de lo detectado en el apartado). Una receta que no lo resuelve resuelve otro
+    // problema: baja, y la interfaz avisa de que no hay receta específica.
+    const top = hits.find((h) => h.kind === 'method');
+    if (top) {
+      const tg = this.docById.get(top.id)?.goals ?? [];
+      const primary = G.size && top.covers.length ? top.covers : tg;
+      for (const h of hits) {
+        if (h.kind !== 'recipe') continue;
+        const rg = this.docById.get(h.id)?.goals ?? [];
+        h.aligned = primary.some((g) => rg.includes(g));
+        if (!h.aligned) {
+          h.score -= RECIPE_OFF_PRIMARY;
+          if (!G.size) h.missing = primary.filter((g) => !rg.includes(g));
+        }
+      }
+      hits.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+    }
+
+
     const methods = hits.filter((h) => h.kind === 'method');
     const ambiguous = methods.length > 1 && methods[1].score >= AMBIGUITY_RATIO * methods[0].score;
     return {
@@ -303,6 +428,7 @@ export class SearchEngine {
       ambiguous,
       outOfScope,
       models: models.list,
+      goals,
       empty: terms.length === 0 && boosts.size === 0,
     };
   }

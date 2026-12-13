@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [biseccion, primos-criba]
+goals: [algoritmo]
 exams:
   - "Técnica de T1; aplicable p. ej. para localizar √n o primos en una lista ordenada (Primer parcial 22-23 · Ej.1)"
 source: T1 Pensamiento algorítmico

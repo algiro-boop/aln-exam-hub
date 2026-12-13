@@ -22,6 +22,7 @@ solves:
 simpler: []
 alternatives: [df-adelantadas-atrasadas, derivar-tabla, richardson, derivar-interpolante]
 related: [truncamiento-redondeo, derivar-datos-ruido]
+goals: [derivar]
 exams:
   - "Final enero 23-24 · Ej.3 (deriv con extremos tratados aparte)"
   - "Parcial 3 23-24 · Ej.1a (f' y f'' centradas de orden 2)"

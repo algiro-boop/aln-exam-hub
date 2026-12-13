@@ -9,6 +9,7 @@ tags: [ajustar, no lineal, exponencial, secante, optimizacion]
 keywords: [A*(lambda), S*(lambda), minimizar en una variable, secante sobre la derivada de la perdida, decaimiento exponencial]
 exams:
   - "Final enero 25-26 · Ej.2c (A*(λ) y secante sobre S*(λ))"
+goals: [ajustar, extremo-funcion]
 pipeline: datos → A*(λ) cerrado → S*(λ) → S*'(λ) numérica → secante → (A, λ) → comparar con curve_fit
 ---
 ### Datos

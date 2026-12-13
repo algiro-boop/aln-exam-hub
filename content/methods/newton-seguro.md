@@ -18,6 +18,7 @@ solves:
 simpler: [biseccion]
 alternatives: [newton-raphson, biseccion, scipy-raices]
 related: [criterios-parada]
+goals: [raiz]
 exams:
   - "Tercer parcial 22-23 · Ej.2 (safe_newton_raphson con cotas y bisección)"
 source: T5 Búsqueda de raíces; patrón de examen Parte 2

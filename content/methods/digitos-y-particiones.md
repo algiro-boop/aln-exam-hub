@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [reducir-espacio-busqueda, memoizacion-dp]
+goals: [algoritmo]
 exams:
   - "Primer parcial 23-24 · Ej.1 (dígitos pares y mínimo nº de pulsaciones)"
   - "Primer parcial 25-26 · Ej.1 (partir la representación decimal en partes)"

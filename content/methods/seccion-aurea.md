@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [newton-optimizacion, secante-optimizacion]
 related: [biseccion]
+goals: [extremo-funcion]
 exams:
   - "Tercer parcial 24-25 · Ej.2 (búsqueda interna con puntos aleatorios)"
 source: Método descrito en el enunciado del examen; sección áurea como versión eficiente (extra)

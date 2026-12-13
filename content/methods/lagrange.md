@@ -21,6 +21,7 @@ solves:
 simpler: [interpolacion-lineal]
 alternatives: [newton-diferencias-divididas, neville, spline-cubico, vandermonde]
 related: [runge-chebyshev, interpolacion-inversa]
+goals: [interpolar]
 exams:
   - "Final enero 23-24 · Ej.1a (¿viable Lagrange con 200 datos? No)"
   - "Final enero 23-24 · Ej.1c (scipy.interpolate.lagrange sobre datos promediados)"

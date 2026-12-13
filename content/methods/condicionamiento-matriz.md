@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [vandermonde, condicionamiento-funcion, ajuste-polinomico, edo-diferencias-finitas]
+goals: [condicionamiento]
 exams:
   - "Primer parcial 25-26 · Ej.2 (interpolación polinómica y condicionamiento)"
 source: T2_3 Estabilidad y condicionamiento

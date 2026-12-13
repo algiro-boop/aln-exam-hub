@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: [lagrange, newton-diferencias-divididas]
 related: [condicionamiento-matriz, runge-chebyshev]
+goals: [interpolar, condicionamiento]
 exams:
   - "Final enero 24-25 · Ej.3 (V_n sin librerías, κ₂ para n = 5..30, cifras perdidas)"
   - "Parcial 1 25-26 · Ej.2 (Vandermonde con nodos equiespaciados y de Chebyshev)"

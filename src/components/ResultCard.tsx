@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { docHref, docTitle, methodById, recipeById } from '../data';
+import { docHref, docTitle, engine, methodById, recipeById } from '../data';
 import type { Hit } from '../search/engine';
 import { CodeBlock } from './CodeBlock';
 import { Star } from './Star';
@@ -18,7 +18,43 @@ function Links({ ids }: { ids: string[] }) {
 }
 
 /** Tarjeta de recomendación: por qué, qué necesita, código mínimo y alternativas. */
-export function ResultCard({ hit, top, rank, open = false }: { hit: Hit; top: number; rank: number; open?: boolean }) {
+const goalText = (g: string) => engine.goalLabel.get(g) ?? g;
+
+/** Qué parte del apartado resuelve una receta y con qué ficha completar el resto. */
+function Coverage({ hit, complements }: { hit: Hit; complements: Map<string, string> }) {
+  if (!hit.covers.length && !hit.missing.length) return null;
+  return (
+    <div className={'coverage' + (hit.missing.length ? ' partial' : ' full')}>
+      {hit.missing.length === 0 ? (
+        <span>✓ Resuelve todo lo que pide el apartado: {hit.covers.map(goalText).join(' · ')}</span>
+      ) : (
+        <>
+          <span>
+            Resuelve: {hit.covers.length ? hit.covers.map(goalText).join(' · ') : '—'}
+          </span>
+          <br />
+          <strong>No resuelve: </strong>
+          {hit.missing.map((g, i) => {
+            const c = complements.get(g);
+            return (
+              <span key={g}>
+                {i > 0 && ' · '}
+                {goalText(g)}
+                {c && (
+                  <>
+                    {' '}(complétala con <a href={docHref(c)}>{docTitle(c)}</a>)
+                  </>
+                )}
+              </span>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function ResultCard({ hit, top, rank, open = false, complements = new Map() }: { hit: Hit; top: number; rank: number; open?: boolean; complements?: Map<string, string> }) {
   const [showCode, setShowCode] = useState(open);
   const pct = Math.max(6, Math.round((100 * hit.score) / (top || 1)));
 
@@ -41,6 +77,7 @@ export function ResultCard({ hit, top, rank, open = false }: { hit: Hit; top: nu
         <div className="bar"><span style={{ width: pct + '%' }} /></div>
         <p>{r.summary}</p>
         <p className="pipeline">{r.pipeline}</p>
+        <Coverage hit={hit} complements={complements} />
         {hit.reasons.length > 0 && (
           <ul className="why">{hit.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
         )}

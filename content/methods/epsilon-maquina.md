@@ -20,6 +20,7 @@ solves:
 simpler: []
 alternatives: []
 related: [coma-flotante, truncamiento-redondeo, propagacion-errores]
+goals: [coma-flotante]
 exams:
   - "Primer parcial 24-25 · Ej.2c (error de máquina ε en f(x))"
 source: T2_2 Representación numérica

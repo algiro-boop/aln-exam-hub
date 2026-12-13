@@ -10,6 +10,7 @@ keywords: [compara el numero de iteraciones, estima el orden de convergencia, hi
 exams:
   - "Final enero 25-26 · Ej.2 (orden de Newton y secante)"
   - "Simulacro parcial 1 2026-27 · Ej.2 (iteraciones regula falsi / bisección / variante)"
+goals: [convergencia, comparar-metodos]
 pipeline: métodos con historial → nº de iteraciones → p estimado → conclusión
 ---
 ### Métodos con historial → ficha:secante

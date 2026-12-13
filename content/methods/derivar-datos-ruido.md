@@ -20,6 +20,7 @@ solves:
 simpler: [derivar-tabla]
 alternatives: [ajuste-polinomico, ajuste-combinacion-lineal, ajuste-por-tramos]
 related: [integrar-datos-ruido, df-centradas]
+goals: [derivar]
 exams:
   - "Parcial 2 22-23 · Ej.1c (noisy_derivation reutilizando rectas por tramos)"
   - "Final enero 24-25 · Ej.2 (medianas + DF frente a ajuste por mínimos cuadrados y derivada analítica)"

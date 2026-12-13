@@ -20,6 +20,7 @@ solves:
 simpler: [lagrange]
 alternatives: [newton-diferencias-divididas, lagrange]
 related: [derivar-interpolante, gauss-legendre]
+goals: [interpolar]
 exams:
   - "Parcial 2 23-24 · Ej.1 (Power method: implementación, tiempos, derivada y Gauss de 2 puntos)"
 source: T3_2 (polinomio interpolante); el método se define en el enunciado del examen

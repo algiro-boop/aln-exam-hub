@@ -9,6 +9,7 @@ tags: [integrar, richardson, romberg, extrapolacion, orden]
 keywords: [extrapolacion de richardson aplicada al trapecio, 4 T(h/2) - T(h) / 3, tabla de romberg, eliminar el termino h^2, error frente a numero de evaluaciones]
 exams:
   - "Simulacro parcial 2 2026-27 · Ej.2 (Richardson aplicado al trapecio)"
+goals: [integrar, error, comparar-metodos]
 pipeline: T(h), T(h/2), … → Richardson nivel 1 (= Simpson) → niveles siguientes (Romberg)
 ---
 ### Trapecio compuesto → ficha:trapecio

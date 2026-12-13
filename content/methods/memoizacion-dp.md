@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [reducir-espacio-busqueda]
 related: [digitos-y-particiones, medir-tiempo-complejidad]
+goals: [algoritmo]
 exams:
   - "Técnica de T1 (Pensamiento algorítmico); aplicable a recursiones de particiones como Primer parcial 25-26 · Ej.1"
 source: T1 Pensamiento algorítmico

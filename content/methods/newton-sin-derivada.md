@@ -19,6 +19,7 @@ solves:
 simpler: [secante]
 alternatives: [secante, newton-raphson]
 related: [raiz-de-datos, criterios-parada, orden-convergencia]
+goals: [raiz]
 exams:
   - "Final enero 22-23/23-24 · Ej.2 (método de Marouane con mecanismo de convergencia)"
 source: T5 Búsqueda de raíces + ejercicios; método de Marouane descrito en el enunciado del examen

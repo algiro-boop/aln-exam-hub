@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [newton-optimizacion, seccion-aurea]
 related: [secante, ajuste-no-lineal, orden-convergencia]
+goals: [extremo-funcion]
 exams:
   - "Final enero 25-26 · Ej.2b-c (secante sobre f'; S*(λ) con A concentrado)"
 source: T5 (secante) aplicado a f'

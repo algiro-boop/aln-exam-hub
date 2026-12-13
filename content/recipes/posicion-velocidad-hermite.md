@@ -9,6 +9,7 @@ tags: [interpolar, hermite, derivadas conocidas, trayectoria, raices]
 keywords: [posiciones y velocidades, valores y derivadas en los nodos, trayectoria suave, cuando alcanza la posicion, aceleracion con hermite]
 exams:
   - "Final junio 25-26 · Ej.2 (Hermite a trozos para una trayectoria)"
+goals: [interpolar, derivar]
 pipeline: (t, x, v) → Hermite a trozos → evaluar/derivar → raíz de x(t) − objetivo
 ---
 Datos inventados de un objeto lanzado: posición (m) y velocidad (m/s).

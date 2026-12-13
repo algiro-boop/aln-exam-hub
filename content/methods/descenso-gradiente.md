@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [ajuste-no-lineal, newton-optimizacion]
 related: [df-centradas, ajuste-no-lineal]
+goals: [extremo-funcion, ajustar]
 exams:
   - "Parcial 2 25-26 · Ej.2 (descenso de gradiente con gradiente numérico; ajuste a cos(bx+1))"
 source: Examen Parcial 2 25-26 (técnica descrita en el enunciado) + T3 (diferencias finitas)

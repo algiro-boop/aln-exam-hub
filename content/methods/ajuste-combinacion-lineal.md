@@ -20,6 +20,7 @@ solves:
 simpler: [ajuste-polinomico]
 alternatives: [ajuste-polinomico, ajuste-no-lineal]
 related: [derivar-datos-ruido, linealizacion]
+goals: [ajustar]
 exams:
   - "Final enero 24-25 · Ej.2b (base 1, log x, log² x, log³ x y derivada analítica)"
 source: T3_5 (Ajuste de combinaciones lineales de funciones)

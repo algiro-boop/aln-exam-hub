@@ -13,7 +13,7 @@ import katex from 'katex';
 import hljs from 'highlight.js/lib/core';
 import python from 'highlight.js/lib/languages/python';
 import type {
-  Content, IndexDoc, MethodDoc, PyFunction, RecipeDoc, RecipeStep, Rule, SearchIndex, Section,
+  Content, Goal, IndexDoc, MethodDoc, PyFunction, RecipeDoc, RecipeStep, Rule, SearchIndex, Section,
   Segment, SynonymEntry,
 } from '../src/types';
 import { tokens } from '../src/search/text';
@@ -208,6 +208,7 @@ function loadMethods(): MethodDoc[] {
       alternatives: asArr(data.alternatives),
       related: asArr(data.related),
       exams: asArr(data.exams),
+      goals: asArr(data.goals),
       source: String(data.source ?? ''),
       priority: Number(data.priority ?? 2),
       extra: data.extra ? String(data.extra) : undefined,
@@ -269,6 +270,7 @@ function loadRecipes(): RecipeDoc[] {
       tags: asArr(data.tags),
       keywords: asArr(data.keywords),
       exams: asArr(data.exams),
+      goals: asArr(data.goals),
       pipeline: String(data.pipeline ?? ''),
       intro: renderMarkdown(intro, `${f} intro`),
       steps,
@@ -293,7 +295,7 @@ function addField(tf: Record<string, number>, text: string, w: number): number {
   return toks.length * w;
 }
 
-function buildIndex(methods: MethodDoc[], recipes: RecipeDoc[]): Omit<SearchIndex, 'synonyms' | 'rules'> {
+function buildIndex(methods: MethodDoc[], recipes: RecipeDoc[]): Omit<SearchIndex, 'synonyms' | 'rules' | 'goals'> {
   const docs: IndexDoc[] = [];
   for (const m of methods) {
     const tf: Record<string, number> = {};
@@ -312,7 +314,7 @@ function buildIndex(methods: MethodDoc[], recipes: RecipeDoc[]): Omit<SearchInde
       const text = s.segments.map((g) => (g.type === 'html' ? plain(g.html) : '')).join(' ');
       len += addField(tf, text, w);
     }
-    docs.push({ id: m.id, kind: 'method', len, tf, prio: m.priority });
+    docs.push({ id: m.id, kind: 'method', len, tf, prio: m.priority, goals: m.goals, simpler: m.simpler });
   }
   for (const r of recipes) {
     const tf: Record<string, number> = {};
@@ -324,7 +326,7 @@ function buildIndex(methods: MethodDoc[], recipes: RecipeDoc[]): Omit<SearchInde
     len += addField(tf, r.summary + ' ' + r.chooseIf + ' ' + r.pipeline, 2);
     len += addField(tf, r.steps.map((s) => s.title).join(' '), 1.5);
     len += addField(tf, plain(r.intro), 0.5);
-    docs.push({ id: r.id, kind: 'recipe', len, tf, prio: 2 });
+    docs.push({ id: r.id, kind: 'recipe', len, tf, prio: 2, goals: r.goals });
   }
   const df: Record<string, number> = {};
   for (const d of docs) for (const t of Object.keys(d.tf)) df[t] = (df[t] ?? 0) + 1;
@@ -374,6 +376,23 @@ function loadRules(ids: Set<string>): Rule[] {
   return raw;
 }
 
+function loadGoals(): Goal[] {
+  const raw = YAML.parse(fs.readFileSync(path.join(CONTENT, 'search', 'goals.yaml'), 'utf8')) as Goal[];
+  // un id puede aparecer varias veces: formas alternativas de detectar el mismo objetivo
+  for (const g of raw) {
+    if (!g.id || !g.label) fail(`objetivo sin id o label: ${JSON.stringify(g).slice(0, 80)}`);
+    for (const p of [...(g.all ?? []), ...(g.any ?? []), ...(g.none ?? [])]) {
+      try {
+        new RegExp(p);
+      } catch {
+        fail(`objetivo ${g.id}: regex inválida ${p}`);
+      }
+    }
+    g.all = g.all ?? [];
+  }
+  return raw;
+}
+
 // ---------------------------------------------------------------- main
 
 const methods = loadMethods();
@@ -390,7 +409,15 @@ for (const m of methods) {
 for (const r of recipes) for (const s of r.steps) if (s.method && !methodIds.has(s.method)) failRef(`${r.id}: ficha inexistente «${s.method}»`);
 for (const fn of functions) for (const id of fn.methods) if (!methodIds.has(id)) failRef(`función ${fn.name}: ficha inexistente «${id}»`);
 
-const index: SearchIndex = { ...buildIndex(methods, recipes), synonyms: loadSynonyms(), rules: loadRules(ids) };
+const goals = loadGoals();
+const goalIds = new Set(goals.map((g) => g.id));
+// Toda ficha y receta declara qué objetivos resuelve: es lo que alinea el ranking de fichas y recetas.
+for (const d of [...methods, ...recipes]) {
+  if (!d.goals.length) fail(`${d.id}: falta «goals» (objetivos que resuelve, ver content/search/goals.yaml)`);
+  for (const g of d.goals) if (!goalIds.has(g)) fail(`${d.id}: objetivo desconocido «${g}»`);
+}
+
+const index: SearchIndex = { ...buildIndex(methods, recipes), synonyms: loadSynonyms(), rules: loadRules(ids), goals };
 
 if (errors.length) {
   console.error('Errores en el contenido:\n - ' + errors.join('\n - '));

@@ -20,6 +20,7 @@ solves:
 simpler: [newton-raphson]
 alternatives: [newton-raphson, biseccion]
 related: [orden-convergencia, busqueda-incremental]
+goals: [raiz, convergencia]
 exams:
   - "Final junio 25-26 · Ej.4 (raíz triple, razón ρ, Newton sobre f/f' y estimación de m)"
 source: T5 Búsqueda de raíces (convergencia de Newton); examen Final junio 25-26

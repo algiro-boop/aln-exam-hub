@@ -21,6 +21,7 @@ solves:
 simpler: [regresion-lineal]
 alternatives: [ajuste-combinacion-lineal, linealizacion]
 related: [ajuste-polinomico, calidad-ajuste]
+goals: [ajustar]
 exams:
   - "Final enero 24-25 · Ej.2b (base 1, log x, log² x, log³ x)"
 source: T3_5 (Ajuste de combinaciones lineales de funciones)

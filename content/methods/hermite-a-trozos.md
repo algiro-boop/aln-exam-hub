@@ -19,6 +19,7 @@ solves:
 simpler: [interpolacion-lineal]
 alternatives: [spline-cubico, hermite]
 related: [runge-chebyshev]
+goals: [interpolar]
 exams:
   - "Final junio 25-26 · Ej.2 (hermite_pw + find_interval; comparación con polinomio global)"
 source: T3_3 (Hermite) + T3_4 (Interpolación a trozos)

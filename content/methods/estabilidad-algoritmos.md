@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: []
 related: [cancelacion-catastrofica, condicionamiento-funcion]
+goals: [condicionamiento, coma-flotante]
 exams:
   - "Teoría y ejercicios T2 (Parte 1)"
 source: T2_3 Estabilidad y condicionamiento

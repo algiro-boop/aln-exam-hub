@@ -22,6 +22,7 @@ solves:
 simpler: [simpson, trapecio]
 alternatives: [simpson, romberg, clenshaw-curtis]
 related: [neville]
+goals: [integrar]
 exams:
   - "Final junio 25-26 · Ej.3 (deducción por momentos y comparación con Simpson)"
   - "Parcial 2 23-24 · Ej.1e (Gauss de 2 puntos sobre interpolante por tramos)"

@@ -21,6 +21,7 @@ solves:
 simpler: [df-centradas]
 alternatives: [spline-cubico, lagrange, newton-diferencias-divididas]
 related: [derivar-tabla, derivar-datos-ruido]
+goals: [derivar, interpolar]
 exams:
   - "Parcial 2 24-25 · Ej.1a-b (v y a en t = 1.25 s y dK/dt)"
   - "Parcial 3 24-25 · Ej.1d (aceleración en t = 1.1 s con polinomio de Newton)"

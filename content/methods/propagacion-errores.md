@@ -19,6 +19,7 @@ solves:
 simpler: []
 alternatives: [condicionamiento-funcion]
 related: [error-absoluto-relativo, truncamiento-redondeo, cancelacion-catastrofica]
+goals: [error, incertidumbre]
 exams:
   - "Primer parcial 24-25 · Ej.2a (error de z = x − y) y 2c (error de redondeo de una fórmula de DF)"
 source: T2_1 Medida del error; T2_3 Estabilidad y condicionamiento

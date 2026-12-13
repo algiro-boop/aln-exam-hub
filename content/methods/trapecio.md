@@ -21,6 +21,7 @@ solves:
 simpler: []
 alternatives: [simpson, gauss-legendre, romberg, integral-acumulada]
 related: [integral-acumulada, romberg, integrar-datos-ruido]
+goals: [integrar]
 exams:
   - "Parcial 2 24-25 · Ej.2a (trapecio compuesto antes de Richardson)"
   - "Simulacro parcial 2 2026 · Ej.2a"

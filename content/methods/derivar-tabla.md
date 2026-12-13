@@ -21,6 +21,7 @@ solves:
 simpler: [df-centradas]
 alternatives: [derivar-interpolante, derivar-datos-ruido]
 related: [df-centradas, df-adelantadas-atrasadas, regresion-lineal]
+goals: [derivar]
 exams:
   - "Simulacro parcial 2 2026 · Ej.1a (dσ/dε de orden 2 en todos los nodos)"
   - "Parcial 2 22-23 · Ej.2 (módulo tangente)"

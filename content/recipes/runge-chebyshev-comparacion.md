@@ -9,6 +9,7 @@ tags: [interpolar, runge, chebyshev, error maximo, nodos]
 keywords: [oscilaciones en los extremos, aumentar el numero de nodos empeora, nodos de chebyshev cos((2i+1) pi / 2n), error maximo]
 exams:
   - "Primer parcial 25-26 · Ej.2 (nodos equiespaciados y de Chebyshev)"
+goals: [interpolar, error, comparar-metodos]
 pipeline: nodos equi/Chebyshev → interpolante → error máximo frente a n → conclusión
 ---
 ### Nodos → ficha:runge-chebyshev
