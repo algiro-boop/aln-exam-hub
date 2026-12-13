@@ -50,7 +50,7 @@ npm run check
 |---|---|
 | `npm test` (Vitest) | Normalización, sinónimos, erratas, división de enunciados en apartados, 80 casos de búsqueda (paráfrasis de apartados de examen y dos tandas de control), integridad de referencias, que toda ficha sea encontrable por su título y que el código de la app no haga peticiones de red. |
 | `npm run test:python` | Ejecuta **todo** el código de las 68 fichas (mínimo, manual y ejemplo) y las 19 plantillas completas de recetas, y compara la salida con la que muestra la app. `python3 tests/python/run_snippets.py --write` la regenera; `… run_snippets.py trapecio` filtra por id. |
-| `npm run validate` | Escribe [`docs/VALIDACION.md`](docs/VALIDACION.md): tabla de cada caso con el ranking obtenido. Termina con error si un caso falla. |
+| `npm run validate` | Escribe [`docs/VALIDACION.md`](docs/VALIDACION.md): tabla de cada caso con el ranking obtenido. Termina con error si un caso falla. La evaluación con los enunciados originales de examen está en [`docs/EVALUACION_EXAMENES.md`](docs/EVALUACION_EXAMENES.md). |
 
 `npm run inventory` regenera [`docs/INVENTARIO.md`](docs/INVENTARIO.md) con el listado de fichas, recetas y funciones.
 

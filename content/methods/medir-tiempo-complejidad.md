@@ -64,8 +64,9 @@ def _medir(f, n):
 ```python ejemplo
 cuad = lambda n: sum(1 for i in range(n) for j in range(i))
 lin = lambda n: sum(range(n))
-_, p2 = orden_empirico(cuad, [500, 1000, 2000])
-_, p1 = orden_empirico(lin, [10**5, 2*10**5, 4*10**5])
+# tamaños grandes y 5 repeticiones: con n pequeños el ruido del sistema domina la medida
+_, p2 = orden_empirico(cuad, [1000, 2000, 4000], repeticiones=5)
+_, p1 = orden_empirico(lin, [10**6, 2*10**6, 4*10**6], repeticiones=5)
 print("cuadrático: p ≈", round(sum(p2) / len(p2)), "  lineal: p ≈", round(sum(p1) / len(p1)))
 ```
 ```text salida

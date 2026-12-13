@@ -55,6 +55,7 @@ interface QueryTerm {
 const K1 = 1.2;
 const B = 0.75;
 const CONTEXT_WEIGHT = 0.4;
+const CONTEXT_RULES_DAMPING = 0.4; // 0.5 → 0.2 cuando el apartado ya activa reglas propias
 const SYNONYM_WEIGHT = 0.6;
 const FUZZY_WEIGHT = 0.7;
 const PREFIX_WEIGHT = 0.5;
@@ -198,7 +199,12 @@ export class SearchEngine {
     let outOfScope = false;
     const fired = new Set<string>();
 
-    for (const { text, weight } of texts) {
+    // Si el propio apartado (primer texto) ya activa reglas, las que solo aparecen en el
+    // contexto común del ejercicio pesan menos: manda lo que pide el apartado.
+    let firedByMain = 0;
+    for (const [i, { text, weight: w0 }] of texts.entries()) {
+      if (i === 1) firedByMain = fired.size;
+      const weight = i > 0 && firedByMain > 0 ? w0 * CONTEXT_RULES_DAMPING : w0;
       const nt = normalizeForRules(text);
       for (const { rule, all, any, none } of this.compiledRules) {
         if (fired.has(rule.id)) continue;

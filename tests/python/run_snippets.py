@@ -68,12 +68,14 @@ def same(expected: str, got: str, approx: bool) -> bool:
     e, g = norm(expected), norm(got)
     if e == g:
         return True
-    if not approx or NUM.sub("#", e) != NUM.sub("#", g):
+    if NUM.sub("#", e) != NUM.sub("#", g):
         return False
     for a, b in zip(NUM.findall(e), NUM.findall(g)):
         a, b = float(a), float(b)
-        if a == b:
+        if a == b or max(abs(a), abs(b)) < 1e-12:  # nivel de épsilon de máquina: ruido en cualquier ordenador
             continue
+        if not approx:
+            return False
         if a == 0 or b == 0 or (a > 0) != (b > 0):
             if max(abs(a), abs(b)) > 1e-12:
                 return False
