@@ -23,7 +23,7 @@ Web estática de consulta rápida para la **parte práctica del examen de Algor�
 
 ## Uso local
 
-Requisitos: Node 20.11 o superior. Python 3.10 o superior con NumPy y SciPy, solo para verificar el código.
+Requisitos: Node 20.11 o superior. Python 3.12 o superior con NumPy, SciPy y Matplotlib, solo para verificar el código.
 
 ```bash
 npm install
