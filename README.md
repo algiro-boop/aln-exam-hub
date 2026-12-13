@@ -76,6 +76,9 @@ Todo se precalcula en `npm run content` (`scripts/build-content.ts`), que genera
    - cada receta indica qué resuelve y qué **no resuelve** del apartado, y con qué ficha completarlo;
    - `max(f − u, 0)`, `\max\{…\}` y `np.maximum` se tratan como una **operación entre valores** (parte positiva), no como «buscar un máximo»: la optimización solo se recomienda cuando se pide maximizar o el extremo de una función, un modelo o unos datos;
    - si el enunciado trae listas de datos que suben y bajan y se pregunta dónde se alcanza un valor, se avisa de que la interpolación inversa global no sirve y se recomiendan los cruces tramo a tramo.
+   - **Apartados encadenados** (ajustar y derivar, ajustar y hallar el máximo, interpolar y buscar raíces, integrar y comparar errores…): si una receta los resuelve todos, la página muestra su **plantilla completa** ya abierta; si no, muestra un **plan por pasos** con la ficha de cada paso. Una receta solo se propone si es específica: cubre varias de las cosas pedidas, la señala una regla o puntúa casi como la primera ficha.
+   - **Implementación exigida** («implementa», «programa el método», «sin usar scipy»): la tarjeta enseña primero la implementación manual.
+   - **Avisos**: datos con ruido o x repetidas antes de interpolar, punto pedido fuera de los nodos (extrapolación), raíz de una f lineal (despeje directo), derivar o integrar el modelo ajustado (`np.polyder` / `np.polyint`) en vez de los datos.
 8. **Divide el enunciado** en ejercicios y apartados (`(a)`, `a)`, `2b)`, `**(c)**`, «Apartado c»). Cada apartado se puntúa con su texto y con el preámbulo común, que pesa menos.
 9. Marca la consulta como **ambigua** si los dos primeros métodos están a menos del 15 % de distancia, y muestra «Elige esta ficha si…» para cada uno.
 
@@ -138,6 +141,7 @@ Están en [`docs/VALIDACION.md`](docs/VALIDACION.md) y en la página «Cómo fun
 - por eso siempre muestra varias opciones con su justificación;
 - los objetivos se detectan con expresiones regulares: con una redacción que no los nombre («¿qué cantidad se acumula mientras está por encima?») pueden no detectarse; entonces la puntuación es la de siempre (BM25 + reglas) y la receta puede no aparecer;
 - una receta cubre los objetivos que declara su cabecera, no comprueba datos concretos (por ejemplo, si el intervalo de ajuste contiene suficientes puntos);
+- la extrapolación se detecta si el texto lo dice o si el punto pedido («en x = 12») cae fuera de una lista de nodos escrita entre corchetes;
 - la comprobación de monotonía solo lee listas escritas entre corchetes con al menos 4 números;
 - el reconocedor de modelos entiende fórmulas escritas con `+ − · / ^`, `ln`, `log`, `exp`, `e^`, `√`, funciones trigonométricas, Unicode (`²`, `·`, `λ`) y LaTeX sencillo. Con notación muy distinta (por ejemplo, sumatorios `Σ a_k x^k`) no detecta el modelo y la app vuelve a las reglas generales.
 

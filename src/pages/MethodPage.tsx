@@ -62,6 +62,18 @@ export function MethodPage({ id }: { id: string }) {
       <div className="notice">
         <strong>Elige esta ficha si:</strong> {m.chooseIf}
       </div>
+      {recipes.length > 0 && (
+        <div className="notice recipes-here">
+          <strong>Si el apartado pide más de un paso</strong>, estas recetas usan esta ficha y traen la plantilla completa:
+          <ul>
+            {recipes.map((r) => (
+              <li key={r.id}>
+                <a href={`#/receta/${r.id}`}>{r.title}</a> <span className="muted small">— {r.pipeline}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="grid3">
         {m.needs.length > 0 && <div><h4>Datos que necesita</h4><ul>{m.needs.map((x) => <li key={x}>{x}</li>)}</ul></div>}

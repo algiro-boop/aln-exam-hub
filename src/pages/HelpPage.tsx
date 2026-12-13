@@ -120,6 +120,37 @@ function complementsOf(r: SearchResult): Map<string, string> {
   return out;
 }
 
+// Orden natural de los pasos de un apartado encadenado (primero el modelo, luego lo que se hace con él).
+const STEP_ORDER = ['interpolar', 'ajustar', 'cruce-umbral', 'todas-las-soluciones', 'raiz', 'derivar', 'integrar', 'integral-parte-positiva', 'extremo-funcion', 'extremo-datos', 'edo', 'incertidumbre', 'error', 'convergencia', 'condicionamiento', 'comparar-metodos'];
+
+/** Apartado con varias operaciones y sin receta que las haga todas: qué ficha usar en cada paso. */
+function StepPlan({ r }: { r: SearchResult }) {
+  if (r.goals.length < 2) return null;
+  const full = r.hits.find((h) => h.kind === 'recipe' && h.aligned && !h.missing.length);
+  if (full) return null;
+  const comp = complementsOf(r);
+  const goals = [...r.goals].sort((a, b) => (STEP_ORDER.indexOf(a) + 99) % 99 - (STEP_ORDER.indexOf(b) + 99) % 99);
+  const seen = new Set<string>();
+  const steps = goals.map((g) => ({ g, id: comp.get(g) })).filter((s) => {
+    if (!s.id) return true;
+    if (seen.has(s.id)) return false;
+    seen.add(s.id);
+    return true;
+  });
+  return (
+    <div className="notice plan">
+      <strong>Este apartado encadena {goals.length} operaciones y ninguna receta las hace todas.</strong> Resuélvelo por pasos, encadenando el código mínimo de cada ficha (la salida de un paso es la entrada del siguiente):
+      <ol>
+        {steps.map(({ g, id }) => (
+          <li key={g}>
+            {engine.goalLabel.get(g) ?? g}: {id ? <a href={`#/metodo/${id}`}>{methodById.get(id)?.title ?? id}</a> : <span className="muted">sin ficha clara entre las recomendadas; busca este paso por separado</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: SearchResult; nMethods?: number; nRecipes?: number; compact?: boolean }) {
   const methods = r.hits.filter((h) => h.kind === 'method').slice(0, nMethods);
   // solo recetas del mismo objetivo que la primera ficha; si no hay, se dice
@@ -138,6 +169,12 @@ function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: Search
   return (
     <>
       <ModelPanel models={r.models} />
+      {r.manual && (
+        <div className="notice warn">
+          <strong>El enunciado pide implementar el método.</strong> Usa la «Implementación manual» de la ficha (bucle con su criterio de parada); una función de SciPy solo sirve para comprobar.
+        </div>
+      )}
+      <StepPlan r={r} />
       {weak && <div className="notice">Coincidencia débil: los resultados son orientativos. Añade qué datos tienes y qué te piden.</div>}
       <Ambiguity r={r} />
       {noRecipe && !compact && (
@@ -145,13 +182,13 @@ function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: Search
       )}
       {recipes.length > 0 && !compact && (
         <section>
-          <h3 className="sub">Recetas paso a paso sugeridas</h3>
-          <div className="cards">{recipes.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} complements={complementsOf(r)} />)}</div>
+          <h3 className="sub">{!recipes[0].missing.length ? 'Plantilla completa para este apartado' : 'Recetas paso a paso sugeridas'}</h3>
+          <div className="cards">{recipes.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} complements={complementsOf(r)} open={i === 0 && !h.missing.length && h.covers.length >= 2} />)}</div>
         </section>
       )}
       <section>
         {!compact && <h3 className="sub">Métodos recomendados</h3>}
-        <div className="cards">{methods.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} />)}</div>
+        <div className="cards">{methods.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} manual={r.manual} />)}</div>
       </section>
       {compact && recipes.length > 0 && (
         <p className="small">
@@ -253,6 +290,12 @@ export function HelpPage({ route }: { route: Route }) {
                       </ol>
                       {(() => {
                         const rec = p.result.hits.find((h) => h.kind === 'recipe' && h.aligned);
+                        if (!rec || rec.missing.length) {
+                          const comp = complementsOf(p.result);
+                          const ids = [...new Set(p.result.goals.map((g) => comp.get(g)).filter((x): x is string => !!x))];
+                          if (p.result.goals.length >= 2 && ids.length >= 2)
+                            return <p className="small">Por pasos (ninguna receta lo hace todo): {ids.map((id, i) => <span key={id}>{i > 0 && ' → '}<a href={`#/metodo/${id}`}>{methodById.get(id)?.title ?? id}</a></span>)}</p>;
+                        }
                         if (!rec) return <p className="small muted">Receta: ninguna específica para este apartado (usa la ficha).</p>;
                         return (
                           <p className="small">

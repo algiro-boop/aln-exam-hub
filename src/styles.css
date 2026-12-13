@@ -191,3 +191,6 @@ h3.sub { margin-top: 22px; color: var(--muted); font-size: 0.85rem; text-transfo
 .bloque h3 { color: var(--muted); }
 .hist li { margin: 6px 0; }
 .about { max-width: 820px; }
+
+.notice.plan ol { margin: 6px 0 0 1.2em; }
+.notice.recipes-here ul { margin: 6px 0 0 1.2em; }

@@ -19,12 +19,18 @@
 
 - id: derivar
   label: derivar
-  any: ['deriv', 'aceleracion', 'pendiente', '(ritmo|tasa) de (cambio|variacion|crecimiento|calentamiento|enfriamiento)', 'velocidad de (calentamiento|enfriamiento|crecimiento|cambio|variacion)', 'diferencias finitas', 'velocidad .{0,40}(a partir|desde) .{0,10}posicion', 'f''\(', 'y''\(']
+  any: ['deriv', 'aceleracion', 'pendiente de la (curva|tangente|funcion)', 'pendiente en', '(ritmo|tasa) de (cambio|variacion|crecimiento|calentamiento|enfriamiento)', 'velocidad de (calentamiento|enfriamiento|crecimiento|cambio|variacion)', 'diferencias finitas', 'velocidad .{0,40}(a partir|desde) .{0,10}posicion', 'f''\(', 'y''\(']
   none: ['mediante diferencias finitas la edo', 'ecuacion diferencial']
 
 - id: interpolar
   label: interpolar (valor entre nodos o polinomio que pasa por los datos)
-  any: ['interpol', 'spline', 'pasa por (todos )?los (puntos|nodos|datos)', 'polinomio que pasa', 'valor (intermedio|entre (dos )?nodos)', '(estim|aproxim|predic)\w* .{0,50}(a los|a las|en (t|x) ?=|para (t|x) ?=|en el instante) ?\d', 'lagrange', 'neville', 'hermite', 'vandermonde', 'chebyshev', 'varia linealmente', 'variacion lineal']
+  any: ['interpol', 'spline', 'pasa por (todos )?los (puntos|nodos|datos)', 'polinomio que pasa', 'lagrange', 'neville', 'hermite', 'vandermonde', 'chebyshev', 'varia linealmente', 'variacion lineal']
+
+# «estima el valor en x = 2.5» es interpolar… salvo que se pida evaluar un ajuste o un modelo
+- id: interpolar
+  label: interpolar (valor entre nodos o polinomio que pasa por los datos)
+  any: ['valor (intermedio|entre (dos )?nodos)', '(estim|aproxim|predic)\w* .{0,50}(a los|a las|en (t|x) ?=|para (t|x) ?=|en el instante) ?\d']
+  none: ['ajust', 'minimos cuadrados', 'regresi', 'polyfit', 'modelo', 'deriv', 'pendiente', 'integr']
 
 - id: ajustar
   label: ajustar un modelo por mínimos cuadrados
@@ -34,13 +40,18 @@
   label: hallar dónde se alcanza un valor (umbral)
   any: ['cuando (alcanza|llega|supera|vale|cruza|baja|sube|es igual|se hace|toma el valor)', 'umbral', 'en que (instante|instantes|momento|momentos|tiempo|punto|valores? de)', 'instantes? en (el|los) que', '(cruza|supera|alcanza|rebasa|sobrepasa) (el|un) (valor|nivel|limite)', 'valores? de [a-z] (en (los|las) )?que .{0,40}(vale|alcanza|es igual|supera)', 'toma el valor']
 
+- id: cruce-umbral
+  label: hallar dónde se alcanza un valor (umbral)
+  any: ['donde .{0,30}(alcanza|toma el valor|vale (?!0\b|cero))', '(baja|cae|desciende) (de|por debajo)']
+  none: ['maxim', 'minim', 'optim', 'extremo', 'vertice']
+
 - id: todas-las-soluciones
   label: todas las soluciones (no solo la primera)
   any: ['\btod[oa]s (los|las) (instantes|momentos|valores|raices|ceros|soluciones|cruces|puntos|veces|intervalos|tiempos)', 'cada vez que', 'cuantas veces', 'todas las raices', 'todos los cruces', 'todos los [a-z] (en los )?que', 'todas las [a-z] (en las )?que']
 
 - id: raiz
   label: resolver una ecuación f(x) = 0
-  any: ['\braic', '\bceros? de\b', '\b[a-z]\([a-z]\) ?= ?0\b(?!\.\d)', 'ecuacion .{0,40}= ?0\b', 'resolv\w* (la )?ecuacion', 'solucion de la ecuacion', 'brentq', 'fsolve']
+  any: ['\braic', '\braiz\b', '\bse anula', 'donde .{0,30}(vale|es igual a|se hace) (0|cero)\b', '\bceros? de\b', '\b[a-z]\([a-z]\) ?= ?0\b(?!\.\d)', 'ecuacion .{0,40}= ?0\b', 'resolv\w* (la )?ecuacion', 'solucion de la ecuacion', 'brentq', 'fsolve']
 
 # Un id puede repetirse: son formas alternativas de detectar el mismo objetivo.
 # Nombrar un método de raíces solo indica «raíz» si no se usa para optimizar (Newton sobre f').

@@ -210,3 +210,54 @@ describe('contenido: objetivos y resultados numéricos verificados', () => {
     expect(r.expected).toContain('vértice t* = 4.852632  dentro: True');
   });
 });
+
+describe('apartados encadenados, lo más sencillo y errores peligrosos', () => {
+  const top = (q: string, n = 1) => methods(q).slice(0, n);
+  it('ajuste + derivada → derivar el modelo (np.polyder), no los datos', () => {
+    for (const q of ['Ajusta un polinomio de grado 3 a los datos y estima la derivada en x = 2.', 'Con el ajuste por mínimos cuadrados, calcula la velocidad de cambio en t = 4.']) {
+      const r = engine.search(q);
+      expect(['derivar-datos-ruido', 'ajuste-polinomico']).toContain(top(q)[0]);
+      expect(r.features.join(' ')).toContain('np.polyder');
+      expect(top(q, 2)).not.toContain('derivar-tabla');
+    }
+  });
+  it('ajuste + área → integrar el modelo (np.polyint)', () => {
+    const q = 'Ajusta un polinomio de grado 2 a las medidas y calcula el área bajo el ajuste entre 0 y 5.';
+    expect(top(q)[0]).toBe('integrar-datos-ruido');
+  });
+  it('ruido o x repetidas antes de interpolar: aviso', () => {
+    const r = engine.search('Las medidas tienen ruido y hay valores repetidos de x. Interpola con un spline para estimar y en x = 3.');
+    expect(r.hits.find((h) => h.id === 'spline-cubico')?.warnings.join(' ')).toMatch(/ruido/);
+  });
+  it('extrapolación detectada con los nodos del enunciado', () => {
+    const fuera = engine.search('x = [0, 2, 4, 6, 8, 10]\ny = [1, 3, 2, 5, 4, 6]\nEstima con un spline cúbico el valor en x = 12.');
+    expect(fuera.features.join(' ')).toContain('extrapol');
+    const dentro = engine.search('x = [0, 2, 4, 6, 8, 10]\ny = [1, 3, 2, 5, 4, 6]\nEstima con un spline cúbico el valor en x = 5.');
+    expect(dentro.features.join(' ')).not.toContain('extrapol');
+  });
+  it('raíz de una función lineal → despeje directo, no optimización', () => {
+    const r = engine.search('Encuentra la raíz de f(x) = 3x − 6.');
+    expect(r.features.join(' ')).toContain('despeje');
+    expect(top('Encuentra la raíz de f(x) = 3x − 6.', 3)).not.toContain('newton-optimizacion');
+    expect(engine.search('Encuentra la raíz de f(x) = 3x^2 − 6.').features.join(' ')).not.toContain('despeje');
+  });
+  it('implementación exigida frente a función de biblioteca', () => {
+    expect(engine.search('Implementa el método de bisección sin usar scipy con tolerancia 1e-6.').manual).toBe(true);
+    expect(engine.search('Programa la regla de Simpson compuesta.').manual).toBe(true);
+    expect(engine.search('Usa brentq para hallar la raíz de cos x − x.').manual).toBe(false);
+  });
+  it('solo se propone una receta si es específica del apartado', () => {
+    const aligned = (q: string) => engine.search(q).hits.filter((h) => h.kind === 'recipe' && h.aligned).map((h) => h.id);
+    expect(aligned('Calcula la integral de 1/sqrt(x) entre 0 y 1.')).toEqual([]);
+    expect(aligned('Ajusta una recta por mínimos cuadrados a los datos.')).toEqual([]);
+    expect(aligned('Halla el máximo de la parábola ajustada.')[0]).toBe('ajuste-parabola-maximo');
+    expect(aligned('Integra f con el trapecio para varios h, compara con el valor exacto y estudia cómo disminuye el error.')[0]).toBe('trapecio-richardson-romberg');
+  });
+  it('operaciones encadenadas sin receta completa: se detectan todos los pasos', () => {
+    expect(engine.search('Interpola los datos con un spline cúbico y encuentra dónde la curva vale 0.').goals).toEqual(expect.arrayContaining(['interpolar', 'raiz']));
+    expect(engine.search('Calcula la derivada de los datos y después encuentra dónde se anula.').goals).toEqual(expect.arrayContaining(['derivar', 'raiz']));
+  });
+  it('«dónde alcanza su máximo» no es un cruce de umbral', () => {
+    expect(engine.search('Calcula dónde alcanza su valor máximo la parábola ajustada.').goals).not.toContain('cruce-umbral');
+  });
+});

@@ -40,6 +40,7 @@ export interface SearchResult {
   outOfScope: boolean; // el texto parece del Tema 4
   models: DetectedModel[]; // modelos explícitos reconocidos (R(x) = a + b·ln x …)
   goals: string[]; // objetivos matemáticos del apartado (ids de content/search/goals.yaml)
+  manual: boolean; // el enunciado exige implementar el método (no vale una función de biblioteca)
   empty: boolean; // no hay términos útiles
 }
 
@@ -75,7 +76,10 @@ const METHOD_OFF_GOAL = 2; // la ficha solo coincide en palabras, no en lo que s
 const GOAL_RECIPE = 3; // por objetivo cubierto (máx. 3)
 const RECIPE_OFF_GOAL = 5; // la receta resuelve otro problema
 const RECIPE_EXTRA_GOAL = 1; // la receta incluye pasos que no se piden (máx. 2)
-const RECIPE_OFF_PRIMARY = 6; // la receta no resuelve el objetivo de la primera ficha
+/** El enunciado exige programar el método (no sustituirlo por una función de SciPy). */
+const MANUAL = /\bimplement|\bprogram(a|e|ar)\b (el|la|un|una|tu|los|las|metodo|algoritmo|regla)|escrib\w* (una|la|tu propia|un) (funcion|programa)|sin (usar|utilizar) (scipy|numpy|funciones|librerias|bibliotecas)|\ba mano\b|manualmente|codifica|tu propia (funcion|implementacion)|desde cero/;
+const RECIPE_OFF_PRIMARY = 6;
+const RECIPE_SPECIFIC = 0.85; // receta sin regla propia y con un solo objetivo: debe puntuar casi como la 1.ª ficha // la receta no resuelve el objetivo de la primera ficha
 const RECIPE_FULL = 2; // resuelve todo lo que pide el apartado
 const RECIPE_MISSING_GOAL = 2; // por cada objetivo pedido que la receta no resuelve
 // El modelo solo cuenta si el texto pide un ajuste (no en «f(x) = …, halla la raíz», Richardson o interpolación).
@@ -305,6 +309,9 @@ export class SearchEngine {
           boosts.set(id, (boosts.get(id) ?? 0) - pts * weight);
           push(warnings, id, rule.reason);
         }
+        for (const id of rule.warn ?? []) {
+          push(warnings, id, rule.reason);
+        }
       }
     }
     return { boosts, reasons, warnings, features, outOfScope };
@@ -349,6 +356,17 @@ export class SearchEngine {
       boosts.set('cruces-umbral', (boosts.get('cruces-umbral') ?? 0) + 3);
       push(reasons, 'cruces-umbral', why);
       features.push('datos no monótonos → cruces tramo a tramo');
+    }
+
+    // Extrapolación: «en x = 12» con nodos de 0 a 10.
+    {
+      const lists = numericLists(query).filter((v) => v.every((x, i) => i === 0 || x > v[i - 1]));
+      const asked = [...normalizeForRules(segments[0]?.text ?? '').matchAll(/\b(?:en|para|a) (?:[a-z] ?= ?)?(-?\d+(?:\.\d+)?)\b(?! ?[,\]])/g)].map((m) => Number(m[1]));
+      if (lists.length && G.has('interpolar') && asked.some((v) => lists.every((l) => v < l[0] || v > l[l.length - 1]))) {
+        const why = 'El punto pedido está FUERA del rango de los nodos: eso es extrapolar. Interpolantes de grado alto y splines pueden dar valores absurdos; dilo en la respuesta y usa un modelo ajustado o el último tramo lineal.';
+        for (const id of ['spline-cubico', 'lagrange', 'newton-diferencias-divididas', 'neville', 'hermite', 'interpolacion-lineal', 'vandermonde']) push(warnings, id, why);
+        features.push('punto fuera de los nodos → extrapolación');
+      }
     }
 
     const lex = this.bm25(terms);
@@ -404,10 +422,18 @@ export class SearchEngine {
     if (top) {
       const tg = this.docById.get(top.id)?.goals ?? [];
       const primary = G.size && top.covers.length ? top.covers : tg;
+      const top3 = hits.filter((x) => x.kind === 'method').slice(0, 3).map((x) => x.id);
       for (const h of hits) {
         if (h.kind !== 'recipe') continue;
         const rg = this.docById.get(h.id)?.goals ?? [];
-        h.aligned = primary.some((g) => rg.includes(g));
+        // y además es específica: resuelve varias de las cosas pedidas, o usa una de las fichas
+        // recomendadas y una regla la señala o puntúa casi como la primera ficha (si no, es una receta de otro problema que solo
+        // comparte el tipo de objetivo: p. ej. una receta de cinemática para «integra 1/√x»).
+        const uses = this.docById.get(h.id)?.uses ?? [];
+        h.aligned =
+          primary.some((g) => rg.includes(g)) &&
+          (h.covers.length >= 2 ||
+            (uses.some((u) => top3.includes(u)) && (h.rules > 0 || (h.score >= RECIPE_SPECIFIC * top.score && rg.every((g) => G.has(g) || !G.size)))));
         if (!h.aligned) {
           h.score -= RECIPE_OFF_PRIMARY;
           if (!G.size) h.missing = primary.filter((g) => !rg.includes(g));
@@ -429,6 +455,7 @@ export class SearchEngine {
       outOfScope,
       models: models.list,
       goals,
+      manual: MANUAL.test(normalizeForRules(segments[0]?.text ?? '')),
       empty: terms.length === 0 && boosts.size === 0,
     };
   }

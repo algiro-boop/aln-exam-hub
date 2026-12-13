@@ -632,3 +632,52 @@
   boost: {ajuste-parabola-maximo: 2, ajuste-polinomico: 1}
   reason: "Ajuste restringido a un intervalo: filtra los datos con una máscara booleana antes de ajustar."
   feature: "restricción: ajustar solo en un intervalo"
+
+# ------------------------------------------------------------------ operaciones encadenadas y errores que cuestan puntos
+
+- id: ajuste-y-derivar
+  # «ajusta … y estima la derivada / la velocidad»: se deriva el MODELO ajustado, no los datos
+  # en la misma frase: «ajusta … y deriva …» / «deriva el ajuste»
+  any: ['(ajust|minimos cuadrados|polyfit)[^.;]{0,80}(deriv|aceleracion|ritmo|tasa de (cambio|variacion)|velocidad de cambio|pendiente en)', '(deriv|aceleracion|ritmo|velocidad de cambio|pendiente en)[^.;]{0,60}(del|de la|el|la) (ajuste|polinomio ajustado|curva ajustada|recta ajustada|modelo ajustado)']
+  none: ['edo', 'ecuacion diferencial', 'interpolacion (de|por) hermite']
+  boost: {derivar-datos-ruido: 6, ajuste-polinomico: 4, ruido-ajustar-derivar-integrar: 4}
+  penalize: {derivar-tabla: 4, df-centradas: 4, df-adelantadas-atrasadas: 3, derivar-interpolante: 2}
+  reason: "Primero ajustas y luego derivas el MODELO: d = np.polyval(np.polyder(coef), x0). No apliques diferencias finitas a los datos."
+  feature: "ajuste → derivar el modelo (np.polyder)"
+
+- id: ajuste-e-integrar
+  any: ['(ajust|minimos cuadrados|polyfit)[^.;]{0,80}(integr|\barea\b)', '(integr|\barea\b)[^.;]{0,60}(del|de la|el|la|bajo el|bajo la) (ajuste|polinomio ajustado|curva ajustada|recta ajustada|modelo ajustado)']
+  none: ['integral (de|del?) [a-z]\w* (entre|desde) .{0,40}(es igual|vale|= ?[a-z] ?\+)', 'edo', 'ecuacion diferencial']
+  boost: {integrar-datos-ruido: 6, ajuste-polinomico: 3, ruido-ajustar-derivar-integrar: 3}
+  penalize: {simpson: 2, gauss-legendre: 3}
+  reason: "Integra el polinomio ajustado de forma exacta: P = np.polyint(coef); I = np.polyval(P, b) − np.polyval(P, a)."
+  feature: "ajuste → integrar el modelo (np.polyint)"
+
+- id: ruido-antes-de-interpolar
+  any: ['ruido', 'valores? (de [a-z] )?repetid', '[a-z] repetid', 'medidas? (con error|dispersas)', 'dispersion de los datos']
+  all: ['interpol|spline|lagrange|pasa por|estim']
+  none: ['sin ruido', 'no tienen ruido']
+  boost: {ajuste-polinomico: 2, regresion-lineal: 2}
+  warn: [spline-cubico, lagrange, newton-diferencias-divididas, neville, vandermonde, hermite, interpolacion-lineal]
+  reason: "Datos con ruido o con x repetidas: un interpolante pasa por todos los puntos y reproduce el ruido; con dos x iguales ni siquiera existe (división por cero). Si el enunciado no exige interpolar, ajusta por mínimos cuadrados; si lo exige, promedia antes los valores repetidos."
+  feature: "ruido / x repetidas → cuidado al interpolar"
+
+- id: extrapolar
+  any: ['extrapol', 'fuera (del|de los) (rango|intervalo|nodos|datos)', 'mas alla (del|de los) (ultimo|rango|datos)', 'prediccion futura', 'predic\w* .{0,30}(futuro|siguiente|proxim)']
+  warn: [spline-cubico, lagrange, newton-diferencias-divididas, neville, hermite, interpolacion-lineal, vandermonde, ajuste-polinomico]
+  reason: "Extrapolar fuera de los nodos es poco fiable (polinomios de grado alto y splines se disparan). Dilo en la respuesta; usa un modelo de pocos parámetros o el último tramo lineal."
+  feature: "extrapolación (fuera de los nodos)"
+
+- id: raiz-funcion-lineal
+  # f(x) = 3x − 6: despeje directo
+  all: ['raiz|\bcero|resuel|anula|solucion', '\b[a-z]\(x\) ?= ?[-+−]?\d*(\.\d+)? ?[*·]? ?x ?[-+−] ?\d+(\.\d+)?(?! ?[*·]? ?[a-z(^\d])']
+  none: ['x ?\^', 'x2\b', 'x ?\*\* ?\d', 'sin|cos|tan|exp|\bln|log|sqrt|e\^', 'sistema']
+  penalize: {newton-optimizacion: 4, seccion-aurea: 3}
+  reason: "Si f es lineal, f(x) = a·x + b, la raíz es x = −b/a: despeja, no hace falta un método iterativo (salvo que el enunciado lo exija)."
+  feature: "f lineal → despeje directo x = −b/a"
+
+- id: implementacion-exigida
+  any: ['\bimplement', '\bprogram(a|e|ar)\b (el|la|un|una|tu|los|las|metodo|algoritmo|regla)', 'sin (usar|utilizar) (scipy|numpy|funciones|librerias|bibliotecas)', '\ba mano\b', 'manualmente', 'tu propia (funcion|implementacion)', 'desde cero']
+  reason: "Se pide implementar el método: usa el bloque «Implementación manual» de la ficha (bucle con su criterio de parada), no una función de SciPy. Puedes usar SciPy solo para comprobar el resultado."
+  feature: "implementación propia exigida → código manual"
+

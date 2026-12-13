@@ -54,7 +54,7 @@ function Coverage({ hit, complements }: { hit: Hit; complements: Map<string, str
   );
 }
 
-export function ResultCard({ hit, top, rank, open = false, complements = new Map() }: { hit: Hit; top: number; rank: number; open?: boolean; complements?: Map<string, string> }) {
+export function ResultCard({ hit, top, rank, open = false, complements = new Map(), manual = false }: { hit: Hit; top: number; rank: number; open?: boolean; complements?: Map<string, string>; manual?: boolean }) {
   const [showCode, setShowCode] = useState(open);
   const pct = Math.max(6, Math.round((100 * hit.score) / (top || 1)));
 
@@ -81,7 +81,16 @@ export function ResultCard({ hit, top, rank, open = false, complements = new Map
         {hit.reasons.length > 0 && (
           <ul className="why">{hit.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
         )}
-        <a className="btn" href={docHref(r.id)}>Abrir receta →</a>
+        <div className="actions">
+          <button className="btn" onClick={() => setShowCode((s) => !s)}>{showCode ? 'Ocultar plantilla' : 'Ver plantilla completa'}</button>
+          <a className="btn" href={docHref(r.id)}>Abrir receta (pasos y notas) →</a>
+        </div>
+        {showCode && (
+          <>
+            <CodeBlock code={r.fullCode} html={r.fullCodeHtml} title="Plantilla completa (todos los pasos) · cambia las líneas marcadas # <-" />
+            {r.expected && <CodeBlock code={r.expected} html="" lang="text" title="Salida con los datos de ejemplo (compruébala antes de cambiar los datos)" />}
+          </>
+        )}
       </article>
     );
   }
@@ -141,14 +150,23 @@ export function ResultCard({ hit, top, rank, open = false, complements = new Map
       {m.pitfalls.length > 0 && <p className="small warn-text">Error frecuente: {m.pitfalls[0]}</p>}
 
       <div className="actions">
-        <button className="btn" onClick={() => setShowCode((s) => !s)}>{showCode ? 'Ocultar código' : 'Ver código mínimo'}</button>
+        <button className="btn" onClick={() => setShowCode((s) => !s)}>{showCode ? 'Ocultar código' : manual ? 'Ver implementación manual' : 'Ver código mínimo'}</button>
         <a className="btn" href={docHref(m.id)}>Abrir ficha completa →</a>
       </div>
       {showCode && (
         <>
           {(() => {
-            const seg = m.sections.flatMap((s) => s.segments).find((s) => s.type === 'code' && s.tag.startsWith('minimo'));
-            return seg && seg.type === 'code' ? <CodeBlock code={seg.code} html={seg.html} tag="minimo" /> : null;
+            // si el enunciado exige implementar el método, primero la implementación manual
+            const segs = m.sections.flatMap((s) => s.segments);
+            const pick = (t: string) => segs.find((s) => s.type === 'code' && s.tag.startsWith(t));
+            const seg = (manual && pick('manual')) || pick('minimo');
+            const out = seg ? segs[segs.indexOf(seg) + 1] : undefined;
+            return seg && seg.type === 'code' ? (
+              <>
+                <CodeBlock code={seg.code} html={seg.html} tag={seg.tag.split(/\s+/)[0]} />
+                {out && out.type === 'code' && out.lang === 'text' && <CodeBlock code={out.code} html={out.html} lang="text" tag={out.tag} title="Comprobación: salida con los datos de ejemplo" />}
+              </>
+            ) : null;
           })()}
           {m.placeholders.length > 0 && (
             <div className="small">

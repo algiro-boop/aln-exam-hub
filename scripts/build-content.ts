@@ -326,7 +326,7 @@ function buildIndex(methods: MethodDoc[], recipes: RecipeDoc[]): Omit<SearchInde
     len += addField(tf, r.summary + ' ' + r.chooseIf + ' ' + r.pipeline, 2);
     len += addField(tf, r.steps.map((s) => s.title).join(' '), 1.5);
     len += addField(tf, plain(r.intro), 0.5);
-    docs.push({ id: r.id, kind: 'recipe', len, tf, prio: 2, goals: r.goals });
+    docs.push({ id: r.id, kind: 'recipe', len, tf, prio: 2, goals: r.goals, uses: [...new Set(r.steps.map((s) => s.method).filter((x): x is string => !!x))] });
   }
   const df: Record<string, number> = {};
   for (const d of docs) for (const t of Object.keys(d.tf)) df[t] = (df[t] ?? 0) + 1;

@@ -100,6 +100,7 @@ export interface IndexDoc {
   prio: number; // 1 = muy frecuente en examen … 3 = poco (desempata)
   goals: string[]; // objetivos matemáticos que resuelve (content/search/goals.yaml)
   simpler?: string[]; // fichas más sencillas (solo métodos)
+  uses?: string[]; // fichas que usa (solo recetas)
 }
 
 export interface SynonymEntry {
@@ -117,6 +118,7 @@ export interface Rule {
   penalize?: Record<string, number>; // id → puntos a restar
   reason: string; // explicación visible
   feature?: string; // etiqueta «detectado: …»
+  warn?: string[]; // fichas a las que se añade el motivo como aviso, sin cambiar la puntuación
 }
 
 export interface SearchIndex {
