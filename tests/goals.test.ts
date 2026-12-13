@@ -269,3 +269,24 @@ describe('extrapolación con varias listas', () => {
     expect(engine.search(q.replace('t = 7', 't = 2.5')).features.join(' ')).not.toContain('extrapol');
   });
 });
+
+describe('niveles de ayuda: sin recetas por coincidencia superficial', () => {
+  const aligned = (q: string) => engine.search(q).hits.filter((h) => h.kind === 'recipe' && h.aligned).map((h) => h.id);
+  it('spline + derivada + integral no usa la receta de Hermite con velocidades', () => {
+    expect(aligned('Interpola los datos con un spline cúbico y calcula la derivada en x = 2.5 y la integral entre 0 y 6.')).not.toContain('posicion-velocidad-hermite');
+  });
+  it('mínimo de datos tabulados con Newton → receta que deriva y aplica Newton', () => {
+    const r = engine.search('Encuentra el mínimo de una función dada por datos tabulados aplicando Newton (aproxima las derivadas con los datos).');
+    const rec = r.hits.find((h) => h.kind === 'recipe' && h.aligned)!;
+    expect(rec.id).toBe('optimo-datos-discretos');
+    expect(rec.missing).toEqual([]);
+  });
+  it('spline + dónde vale un valor → receta completa de raíz con datos (usa spline + brentq)', () => {
+    const rec = engine.search('Interpola los datos con un spline cúbico y encuentra dónde la curva vale 0.').hits.find((h) => h.kind === 'recipe' && h.aligned)!;
+    expect(rec.id).toBe('raiz-datos-tabulados');
+    expect(rec.missing).toEqual([]);
+  });
+  it('método nombrado con tolerancia: primero el método, no los criterios de parada', () => {
+    expect(methods('Implementa el método de Newton para hallar la raíz de cos(x) − x con tolerancia 1e-8.')[0]).toBe('newton-raphson');
+  });
+});

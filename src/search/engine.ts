@@ -440,8 +440,9 @@ export class SearchEngine {
         const uses = this.docById.get(h.id)?.uses ?? [];
         h.aligned =
           primary.some((g) => rg.includes(g)) &&
-          (h.covers.length >= 2 ||
-            (uses.some((u) => top3.includes(u)) && (h.rules > 0 || (h.score >= RECIPE_SPECIFIC * top.score && rg.every((g) => G.has(g) || !G.size)))));
+          (h.covers.length >= 2
+            ? uses.some((u) => top3.includes(u)) || h.rules > 0 // varias cosas pedidas, y con los métodos recomendados o señalada por una regla
+            : uses.some((u) => top3.includes(u)) && (h.rules > 0 || (h.score >= RECIPE_SPECIFIC * top.score && rg.every((g) => G.has(g) || !G.size))));
         if (!h.aligned) {
           h.score -= RECIPE_OFF_PRIMARY;
           if (!G.size) h.missing = primary.filter((g) => !rg.includes(g));

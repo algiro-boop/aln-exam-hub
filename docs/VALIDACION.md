@@ -18,7 +18,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t2-vandermonde | Primer parcial 25-26 · Ej.2 | vandermonde (≤2), condicionamiento-matriz (≤4) | condicionamiento-interpolacion, vandermonde, condicionamiento-matriz, condicionamiento-funcion, spline-cubico | ✅ |
 | t2-ieee | Teoría T2 | coma-flotante (≤1) | coma-flotante, cancelacion-catastrofica, conversion-binaria, epsilon-maquina, richardson | ✅ |
 | t2-error-relativo-max | Tercer parcial 22-23 · Ej.1 | error-absoluto-relativo (≤2) | error-absoluto-relativo, metodo-vs-exacta-h-optimo, orden-convergencia, runge-chebyshev-comparacion, runge-chebyshev | ✅ |
-| t3-nodos-fantasma | Primer parcial 22-23 · Ej.2 | df-adelantadas-atrasadas (≤2) | derivar-tabla, df-adelantadas-atrasadas, df-centradas, posicion-velocidad-hermite, spline-cubico | ✅ |
+| t3-nodos-fantasma | Primer parcial 22-23 · Ej.2 | df-adelantadas-atrasadas (≤2) | derivar-tabla, df-adelantadas-atrasadas, df-centradas, spline-cubico, newton-diferencias-divididas | ✅ |
 | t3-edo | Primer parcial 23-24 · Ej.2 | edo-diferencias-finitas (≤1) | edo-diferencias-finitas, df-centradas, richardson, truncamiento-redondeo, df-adelantadas-atrasadas | ✅ |
 | t3-modulo-tangente | Simulacro parcial 2 2026-27 · Ej.1 | ley-lineal-magnitudes-derivadas (≤2), regresion-lineal (≤4) | ley-lineal-magnitudes-derivadas, regresion-lineal, error-absoluto-relativo, calidad-ajuste, busqueda-binaria | ✅ |
 | t3-derivar-ruido | Final enero 24-25 · Ej.2a | derivar-datos-ruido (≤3), ajuste-por-tramos (≤4) | derivar-datos-ruido, ruido-ajustar-derivar-integrar, derivar-tabla, ajuste-por-tramos, ajuste-polinomico | ✅ |
@@ -26,12 +26,12 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t3-posicion | Patrón T3 | derivar-interpolante (≤3), derivar-tabla (≤4) | velocidad-posicion-aceleracion, derivar-tabla, derivar-interpolante, df-centradas, integral-acumulada | ✅ |
 | t3-richardson | Simulacro parcial 2 2026-27 · Ej.2 | richardson (≤3), romberg (≤3) | romberg, trapecio-richardson-romberg, richardson, trapecio, simpson | ✅ |
 | t3-integral-ley | Parcial 3 22-23 · Ej.3 | integral-acumulada (≤3), regresion-lineal (≤5) | integral-acumulada, integral-acumulada-regresion, trapecio, regresion-lineal, senal-serrucho-tramos | ✅ |
-| t3-gauss | Final junio 25-26 · Ej.3 | gauss-legendre (≤1) | gauss-legendre, simpson, clenshaw-curtis, trapecio, trapecio-richardson-romberg | ✅ |
+| t3-gauss | Final junio 25-26 · Ej.3 | gauss-legendre (≤1) | gauss-legendre, simpson, clenshaw-curtis, trapecio, integrales-impropias | ✅ |
 | t3-impropia | Patrón T3 | integrales-impropias (≤1) | integrales-impropias, simpson, trapecio, linealizacion, integral-parte-positiva | ✅ |
 | t3-hermite | Final junio 25-26 · Ej.2 | hermite-a-trozos (≤2) | hermite-a-trozos, hermite, posicion-velocidad-hermite, runge-chebyshev-comparacion, runge-chebyshev | ✅ |
 | t3-newton-interp | Parcial 2 23-24 · Ej.1 | newton-diferencias-divididas (≤1) | newton-diferencias-divididas, neville, lagrange, hermite, vandermonde | ✅ |
 | t3-runge | Primer parcial 25-26 · Ej.2 | runge-chebyshev (≤1) | runge-chebyshev, runge-chebyshev-comparacion, lagrange, error-absoluto-relativo, spline-cubico | ✅ |
-| t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ruido-ajustar-derivar-integrar, ajuste-cambio-variable, ley-lineal-magnitudes-derivadas | ✅ |
+| t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ruido-ajustar-derivar-integrar, ajuste-cambio-variable, ajuste-no-lineal | ✅ |
 | t3-gradiente | Parcial 2 25-26 · Ej.2 | descenso-gradiente (≤2), ajuste-no-lineal (≤4) | ajuste-no-lineal, descenso-gradiente, minimizar-perdida-gradiente, ajuste-exponencial-concentrado, newton-optimizacion | ✅ |
 | t3-serrucho | Parcial 3 25-26 · Ej.1 | ajuste-por-tramos (≤2) | senal-serrucho-tramos, ajuste-por-tramos, trapecio, simpson, integral-acumulada | ✅ |
 | t3-elegir-metodo | Final junio 22-23 · Ej.3 | calidad-ajuste (≤1) | calidad-ajuste, newton-diferencias-divididas, lagrange, spline-cubico, hermite | ✅ |
@@ -94,7 +94,7 @@ Redactados tras ajustar con la 1.ª tanda. **Antes de retocar reglas: 6/12** (me
 | h2-overflow-factorial | control 2 | estabilidad-algoritmos (≤4) | cancelacion-catastrofica, estabilidad-algoritmos, regresion-lineal, raiz-de-datos, propagacion-errores | ✅ |
 | h2-ritmo-cardiaco | control 2 | ajuste-polinomico (≤4) | ajuste-polinomico, regresion-lineal, ajuste-combinacion-lineal, derivar-datos-ruido, ajuste-por-tramos | ✅ |
 | h2-collatz | control 2 | memoizacion-dp (≤2) | estabilidad-algoritmos, memoizacion-dp, sumas-prefijas, lagrange, regresion-lineal | ✅ |
-| h2-velocidad-converg | control 2 | orden-convergencia (≤3) | biseccion, orden-convergencia, criterios-parada, secante, estudio-orden-convergencia | ✅ |
+| h2-velocidad-converg | control 2 | orden-convergencia (≤3) | biseccion, orden-convergencia, secante, criterios-parada, estudio-orden-convergencia | ✅ |
 | h2-equilibrio | control 2 | newton-optimizacion (≤3) | trapecio, cancelacion-catastrofica, newton-optimizacion, estabilidad-algoritmos, raiz-de-datos | ✅ |
 
 ## Prueba ciega (3.ª tanda)

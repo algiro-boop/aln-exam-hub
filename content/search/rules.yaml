@@ -201,10 +201,17 @@
   feature: "Newton seguro"
 
 - id: criterios-parada
-  any: ['criterio de parada', 'tolerancia', '(numero )?maximo de iteraciones', 'max_iter', 'iterar infinitamente', 'compruebe? que (la solucion )?(esta )?converg', '\bswitch\b', 'devolviendo un none']
+  any: ['criterio de parada', 'iterar infinitamente', 'compruebe? que (la solucion )?(esta )?converg', '\bswitch\b', 'devolviendo un none']
   boost: {criterios-parada: 5}
   reason: "Define bien la parada: paso relativo, residuo, máximo de iteraciones y detección de divergencia."
   feature: "criterio de parada"
+
+# una tolerancia o un máximo de iteraciones son un detalle del método pedido, no el objetivo
+- id: criterios-parada-detalle
+  any: ['tolerancia', '(numero )?maximo de iteraciones', 'max_iter']
+  boost: {criterios-parada: 2}
+  reason: "Define bien la parada: paso relativo, residuo, máximo de iteraciones y detección de divergencia."
+  feature: "tolerancia / máx. iteraciones"
 
 - id: seccion-aurea
   any: ['seccion aurea', 'golden', 'busqueda interna', 'dos puntos (interiores|dentro)', 'f\(x1\) ?> ?f\(x2\)']

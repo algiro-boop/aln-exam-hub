@@ -9,7 +9,7 @@ tags: [raices, datos, interpolar, umbral, inversa]
 keywords: [en que instante alcanza el valor, cuando supera, cruce por cero de los datos, interpolacion inversa, raiz entre nodos]
 exams:
   - "Final junio 22-23 · Ej.1 (raíz de una función conocida en una malla)"
-goals: [cruce-umbral, raiz, todas-las-soluciones]
+goals: [cruce-umbral, raiz, todas-las-soluciones, interpolar]
 pipeline: y − valor → todos los cambios de signo → cada cruce: lineal | spline + brentq | inversa (si es monótona)
 ---
 ### Datos

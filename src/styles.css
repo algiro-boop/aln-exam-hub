@@ -194,3 +194,11 @@ h3.sub { margin-top: 22px; color: var(--muted); font-size: 0.85rem; text-transfo
 
 .notice.plan ol { margin: 6px 0 0 1.2em; }
 .notice.recipes-here ul { margin: 6px 0 0 1.2em; }
+.level { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); background: var(--bg2); }
+.level.l1 { border-left-color: var(--ok, #2e8b57); }
+.level.l2 { border-left-color: var(--warn); }
+.level.l3 { border-left-color: var(--accent); }
+.level h3.sub { margin-top: 0; }
+.level ol.steps { margin: 6px 0 0 1.2em; }
+.level ol.steps > li { margin-bottom: 8px; }
+.level details > summary { cursor: pointer; }
