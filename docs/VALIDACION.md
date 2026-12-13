@@ -29,7 +29,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t3-gauss | Final junio 25-26 · Ej.3 | gauss-legendre (≤1) | gauss-legendre, simpson, clenshaw-curtis, trapecio, integrales-impropias | ✅ |
 | t3-impropia | Patrón T3 | integrales-impropias (≤1) | integrales-impropias, linealizacion, ajuste-exponencial-concentrado, simpson, trapecio | ✅ |
 | t3-hermite | Final junio 25-26 · Ej.2 | hermite-a-trozos (≤2) | hermite-a-trozos, posicion-velocidad-hermite, hermite, spline-cubico, derivar-interpolante | ✅ |
-| t3-newton-interp | Parcial 2 23-24 · Ej.1 | newton-diferencias-divididas (≤1) | newton-diferencias-divididas, neville, medir-tiempo-complejidad, reducir-espacio-busqueda, lagrange | ✅ |
+| t3-newton-interp | Parcial 2 23-24 · Ej.1 | newton-diferencias-divididas (≤1) | newton-diferencias-divididas, neville, medir-tiempo-complejidad, reducir-espacio-busqueda, algoritmo-t1-flujo | ✅ |
 | t3-runge | Primer parcial 25-26 · Ej.2 | runge-chebyshev (≤1) | runge-chebyshev, runge-chebyshev-comparacion, optimo-datos-discretos, lagrange, spline-cubico | ✅ |
 | t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ajuste-no-lineal, df-centradas, derivar-tabla | ✅ |
 | t3-gradiente | Parcial 2 25-26 · Ej.2 | descenso-gradiente (≤2), ajuste-no-lineal (≤4) | descenso-gradiente, ajuste-no-lineal, minimizar-perdida-gradiente, newton-optimizacion, ajuste-exponencial-concentrado | ✅ |

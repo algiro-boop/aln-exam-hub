@@ -38,7 +38,7 @@ export function RecipePage({ id }: { id: string }) {
       <section className="sec">
         <h2>Plantilla completa</h2>
         <CodeBlock code={r.fullCode} html={r.fullCodeHtml} title="Todos los pasos" />
-        {r.expected && <CodeBlock code={r.expected} html="" lang="text" title="Salida verificada" />}
+        {r.expected && <CodeBlock code={r.expected} html="" lang="text" title={r.expectedApprox ? 'Salida de referencia (las últimas cifras cambian según el ordenador)' : 'Salida verificada'} />}
       </section>
       {r.notes && (
         <section className="sec">

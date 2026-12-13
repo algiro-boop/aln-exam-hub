@@ -16,6 +16,7 @@ import contextlib
 import io
 import json
 import os
+import math
 import re
 import signal
 import sys
@@ -54,6 +55,37 @@ def norm(s: str) -> str:
     return "\n".join(line.rstrip() for line in s.strip().splitlines())
 
 
+NUM = re.compile(r"[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.I)
+
+
+def same(expected: str, got: str, approx: bool) -> bool:
+    """Exacta, o con «salida aprox»: mismo texto y números del mismo orden de magnitud.
+
+    Se usa solo en ejemplos cuyo resultado depende de la plataforma (BLAS, libm): matrices con
+    número de condición enorme o búsquedas aleatorias. Ahí las últimas cifras cambian de un
+    ordenador a otro y eso es justamente lo que enseñan esas fichas.
+    """
+    e, g = norm(expected), norm(got)
+    if e == g:
+        return True
+    if not approx or NUM.sub("#", e) != NUM.sub("#", g):
+        return False
+    for a, b in zip(NUM.findall(e), NUM.findall(g)):
+        a, b = float(a), float(b)
+        if a == b:
+            continue
+        if a == 0 or b == 0 or (a > 0) != (b > 0):
+            if max(abs(a), abs(b)) > 1e-12:
+                return False
+            continue
+        if abs(a - b) <= 0.10 * max(abs(a), abs(b)):  # valores «normales»: dentro del 10 %
+            continue
+        ruido = min(abs(a), abs(b)) < 0.1 or min(abs(a), abs(b)) > 1e15  # errores de redondeo, cond > 1/eps
+        if not ruido or abs(math.log10(abs(a) / abs(b))) > 1.0:  # como mucho un factor 10
+            return False
+    return True
+
+
 def run(code: str, ns: dict) -> str:
     buf = io.StringIO()
     signal.alarm(TIMEOUT)
@@ -73,11 +105,11 @@ def rewrite_salidas(path: str, outputs: list) -> None:
 
     def repl(m):
         try:
-            return "```text salida\n" + norm(next(it)) + "\n```"
+            return "```text " + m.group(1) + "\n" + norm(next(it)) + "\n```"
         except StopIteration:
             return m.group(0)
 
-    text = re.sub(r"```text salida\n[\s\S]*?```", repl, text)
+    text = re.sub(r"```text (salida(?: aprox)?)\n[\s\S]*?```", repl, text)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
 
@@ -99,9 +131,9 @@ def check_method(m: dict) -> list:
             except Exception:
                 errors.append(f"[{tag}] error:\n" + traceback.format_exc(limit=3))
                 last_out = ""
-        elif seg["lang"] == "text" and tag == "salida":
+        elif seg["lang"] == "text" and tag.startswith("salida"):
             outputs.append(last_out)
-            if not WRITE and norm(last_out) != norm(seg["code"]):
+            if not WRITE and not same(seg["code"], last_out, "aprox" in tag):
                 errors.append(
                     "[salida] no coincide.\n--- esperado\n" + norm(seg["code"]) + "\n--- obtenido\n" + norm(last_out)
                 )
@@ -126,7 +158,7 @@ def check_recipe(r: dict) -> list:
     if r.get("expected") is not None:
         if WRITE:
             rewrite_salidas(os.path.join(ROOT, "content", "recipes", r["id"] + ".md"), [out])
-        elif norm(out) != norm(r["expected"]):
+        elif not same(r["expected"], out, bool(r.get("expectedApprox"))):
             errors.append("[salida] no coincide.\n--- esperado\n" + norm(r["expected"]) + "\n--- obtenido\n" + norm(out))
     return errors
 

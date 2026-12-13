@@ -470,8 +470,8 @@
 
 # ======================= T2 =======================
 - id: error-absoluto-relativo
-  any: ['error (absoluto|relativo)', 'cifras (significativas|correctas)', 'compar\w* con (la|el) (solucion |valor )?exact']
-  boost: {error-absoluto-relativo: 5, metodo-vs-exacta-h-optimo: 2}
+  any: ['errore?s? (absolutos?|relativos?)', 'cifras (significativas|correctas)', 'compar\w* .{0,60}(exact|real)']
+  boost: {error-absoluto-relativo: 7, metodo-vs-exacta-h-optimo: 2}
   reason: "Errores absoluto/relativo frente al valor exacto."
   feature: "error frente a la exacta"
 - id: propagacion

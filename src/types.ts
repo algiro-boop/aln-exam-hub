@@ -68,6 +68,7 @@ export interface RecipeDoc {
   fullCodeHtml: string;
   notes: string; // HTML (errores, variantes)
   expected?: string; // salida esperada de la plantilla completa (verificada en tests)
+  expectedApprox?: boolean; // depende de la plataforma: se compara por orden de magnitud
 }
 
 export interface PyFunction {

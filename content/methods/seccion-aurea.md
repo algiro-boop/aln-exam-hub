@@ -82,7 +82,7 @@ x2, k2 = seccion_aurea(f, 2, 5)
 print(f"búsqueda interna (aleatoria): {x1:.6f} en {k1} iteraciones")
 print(f"sección áurea:                {x2:.6f} en {k2} iteraciones")
 ```
-```text salida
+```text salida aprox
 búsqueda interna (aleatoria): 3.794389 en 89 iteraciones
 sección áurea:                3.794389 en 41 iteraciones
 ```

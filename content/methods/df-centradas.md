@@ -100,6 +100,7 @@ La $f''$ sale exacta porque para un cubo el error depende de $f^{(4)}=0$.
 - Tabla: sustituye `x`, `y`. Si el enunciado pide valores en **todos** los nodos, combina con la ficha *Derivar una tabla completa*.
 - Función: cambia `f`, `x0` y `h`.
 - Nodos no equiespaciados: usa `np.gradient(y, x)` o deriva un spline.
+- **Punto justo en medio de dos nodos** (p. ej. $t=1.25$ con datos cada $0.5$): $\dfrac{y_{i+1}-y_i}{x_{i+1}-x_i}$ es una DF **centrada** en el punto medio con paso $h/2$ (orden 2). Es la opción más sencilla para la primera derivada; para la segunda, interpola y deriva.
 
 ## Alternativas
 - `np.gradient(y, x)` (centradas en el interior; `edge_order=2` en los bordes).

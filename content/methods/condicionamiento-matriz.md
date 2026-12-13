@@ -62,7 +62,7 @@ def estudio_condicion(construir, ns):
 for n, c, e in estudio_condicion(hilbert, [4, 8, 12]):
     print(f"Hilbert n={n:2d}: cond={c:.1e}  cifras perdidas≈{np.log10(c):.0f}  error={e:.1e}")
 ```
-```text salida
+```text salida aprox
 Hilbert n= 4: cond=1.6e+04  cifras perdidas≈4  error=3.1e-14
 Hilbert n= 8: cond=1.5e+10  cifras perdidas≈10  error=8.3e-08
 Hilbert n=12: cond=1.7e+16  cifras perdidas≈16  error=6.7e-02

@@ -233,6 +233,7 @@ function loadRecipes(): RecipeDoc[] {
     const chunks = ('\n' + beforeNotes).split(/\n### /);
     const intro = chunks.shift() ?? '';
     let expected: string | undefined;
+    let expectedApprox = false;
     const steps: RecipeStep[] = chunks.map((chunk, i) => {
       const nl = chunk.indexOf('\n');
       let title = chunk.slice(0, nl).trim();
@@ -244,8 +245,11 @@ function loadRecipes(): RecipeDoc[] {
       }
       const rest = chunk.slice(nl + 1);
       const codes = [...rest.matchAll(/```python[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1].replace(/\s+$/, ''));
-      const out = rest.match(/```text salida\n([\s\S]*?)```/);
-      if (out) expected = out[1].replace(/\s+$/, '');
+      const out = rest.match(/```text salida( aprox)?\n([\s\S]*?)```/);
+      if (out) {
+        expected = out[2].replace(/\s+$/, '');
+        expectedApprox = !!out[1];
+      }
       const text = rest.replace(/```[\s\S]*?```/g, '');
       const code = codes.join('\n\n');
       if (!code) fail(`${f}: el paso ${i + 1} no tiene código`);
@@ -270,8 +274,9 @@ function loadRecipes(): RecipeDoc[] {
       steps,
       fullCode,
       fullCodeHtml: highlight(fullCode, 'python'),
-      notes: notesMd ? renderMarkdown(notesMd.replace(/```text salida\n[\s\S]*?```/g, ''), `${f} notas`) : '',
+      notes: notesMd ? renderMarkdown(notesMd.replace(/```text salida( aprox)?\n[\s\S]*?```/g, ''), `${f} notas`) : '',
       expected,
+      expectedApprox,
     } satisfies RecipeDoc;
   });
 }

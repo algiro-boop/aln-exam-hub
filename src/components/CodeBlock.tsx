@@ -44,7 +44,7 @@ export function CopyButton({ text, label = 'Copiar' }: { text: string; label?: s
 /** Bloque de código ya resaltado en compilación (HTML de highlight.js). */
 export function CodeBlock({ code, html, tag = '', lang = 'python', title }: { code: string; html: string; tag?: string; lang?: string; title?: string }) {
   const isOut = lang === 'text';
-  const label = title ?? (LABELS[tag.split(/\s+/)[0]] || (isOut ? 'Salida' : 'Python'));
+  const label = title ?? (tag.includes('aprox') ? 'Salida de referencia (las últimas cifras cambian según el ordenador)' : LABELS[tag.split(/\s+/)[0]] || (isOut ? 'Salida' : 'Python'));
   // marca las líneas «# <-» (variables a sustituir)
   const marked = html.replaceAll('<span class="hljs-comment"># &lt;-', '<span class="hljs-comment ph"># &lt;-');
   return (

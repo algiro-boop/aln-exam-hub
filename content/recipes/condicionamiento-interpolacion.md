@@ -31,7 +31,7 @@ for n in [5, 10, 15, 20, 25]:
     e_v = np.max(np.abs(np.polynomial.polynomial.polyval(xt, c) - BarycentricInterpolator(x, f(x))(xt)))
     print(f"n={n:2d} cond={np.linalg.cond(V):.1e}  |Vandermonde − baricéntrica|máx = {e_v:.1e}")
 ```
-```text salida
+```text salida aprox
 n= 5 cond=4.3e+03  |Vandermonde − baricéntrica|máx = 6.0e-16
 n=10 cond=2.7e+09  |Vandermonde − baricéntrica|máx = 8.3e-13
 n=15 cond=2.6e+15  |Vandermonde − baricéntrica|máx = 5.0e-09

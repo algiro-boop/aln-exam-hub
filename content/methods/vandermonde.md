@@ -71,7 +71,7 @@ for n in [5, 10, 15, 20]:
     k = np.linalg.cond(V)
     print(f"n={n:2d}  cond={k:.1e}  cifras perdidas≈{np.log10(k):.0f}  amplificación observada={amp:.1e}")
 ```
-```text salida
+```text salida aprox
 n= 5  cond=6.9e+02  cifras perdidas≈3  amplificación observada=2.2e+02
 n=10  cond=1.5e+07  cifras perdidas≈7  amplificación observada=1.3e+06
 n=15  cond=4.0e+11  cifras perdidas≈12  amplificación observada=1.3e+11
