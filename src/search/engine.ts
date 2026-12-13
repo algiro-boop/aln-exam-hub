@@ -310,10 +310,14 @@ export class SearchEngine {
   /** Modelos del texto principal; si no hay, los del contexto cuando el apartado pide ajustar/evaluar. */
   private findModels(segments: { text: string; weight: number }[], query: string): { list: DetectedModel[]; weight: number } {
     const none = { list: [], weight: 0 };
-    if (!FIT_CONTEXT.test(normalizeForRules(query))) return none;
-    const main = detectModels(segments[0]?.text ?? '');
+    const mainText = normalizeForRules(segments[0]?.text ?? '');
+    const ctxText = normalizeForRules(segments.slice(1).map((s) => s.text).join('\n'));
+    // «Se propone el modelo …» + «(b) Evalúa el modelo en …»: el modelo es del enunciado aunque no diga «ajustar»
+    const namedModel = /\bmodelo\b/.test(mainText) && /\bmodelo\b/.test(ctxText);
+    if (!FIT_CONTEXT.test(normalizeForRules(query)) && !namedModel) return none;
+    const main = FIT_CONTEXT.test(normalizeForRules(query)) ? detectModels(segments[0]?.text ?? '') : [];
     if (main.length) return { list: main, weight: 1 };
-    if (segments.length < 2 || !MODEL_PART.test(normalizeForRules(segments[0].text))) return none;
+    if (segments.length < 2 || !MODEL_PART.test(mainText)) return none;
     const ctx = detectModels(segments.slice(1).map((s) => s.text).join('\n'));
     return ctx.length ? { list: ctx, weight: CONTEXT_MODEL_WEIGHT } : none;
   }

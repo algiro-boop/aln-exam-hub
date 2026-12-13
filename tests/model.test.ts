@@ -201,6 +201,7 @@ describe('modelos explícitos: prioridad en las recomendaciones', () => {
     const first = (p: typeof a) => p.result.hits.filter((h) => h.kind === 'method')[0].id;
     expect(first(a)).toBe('ajuste-cambio-variable');
     expect(first(b)).toBe('ajuste-cambio-variable');
+    expect(b.result.models[0]?.code).toContain('np.polyval(coef, np.log(t))');
     expect(c.result.models).toEqual([]);
     expect(first(c)).toBe('trapecio');
   });
