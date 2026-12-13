@@ -1,6 +1,6 @@
 // Service worker mínimo: precache de la página y de los recursos de la compilación,
 // y estrategia «cache primero» para todo lo del mismo origen. Sin peticiones a terceros.
-const VERSION = 'aln-v1';
+const VERSION = 'aln-__BUILD__'; // lo sustituye vite.config.ts en cada compilación
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -47,10 +47,13 @@ self.addEventListener('fetch', (event) => {
           cache.put('./index.html', res.clone());
           return res;
         } catch {
-          return (await cache.match('./index.html')) || Response.error();
+          return (await cache.match('./index.html', { ignoreVary: true })) || Response.error();
         }
       }
-      const hit = await cache.match(req);
+      // ignoreVary: los servidores mandan «Vary: Origin/Accept-Encoding» y la petición de un script
+      // de módulo no lleva las mismas cabeceras que la precarga; sin esto, no habría acierto sin conexión.
+      // Es seguro: los archivos llevan un hash en el nombre.
+      const hit = await cache.match(req, { ignoreVary: true });
       if (hit) return hit;
       const res = await fetch(req);
       if (res.ok) cache.put(req, res.clone());
