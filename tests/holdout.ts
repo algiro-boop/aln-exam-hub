@@ -40,3 +40,15 @@ export const HOLDOUT2: Case[] = [
   { id: 'h2-velocidad-converg', source: 'control 2', text: 'Compara cuántas iteraciones necesitan bisección, secante y Newton para la misma tolerancia y explica la diferencia.', expect: [{ id: 'orden-convergencia', top: 3 }] },
   { id: 'h2-equilibrio', source: 'control 2', text: 'La energía potencial U(x) viene dada por una fórmula; encuentra la posición de equilibrio estable.', expect: [{ id: 'newton-optimizacion', top: 3 }] },
 ];
+
+// Tercera tanda: prueba ciega hecha en la URL pública tras la evaluación con exámenes.
+// Resultado SIN retocar: 3 de 5 apartados con la ficha adecuada en 1.ª posición, 1 en 2.ª y 1 sin ella
+// («estima el valor a los 7 minutos» → no salía la interpolación). Se añadieron las reglas
+// «valor en un punto» y «ritmo de cambio».
+export const HOLDOUT3: Case[] = [
+  { id: 'h3-valor-intermedio', source: 'ciega', text: 'Se mide la temperatura de un horno cada 2 minutos. Estima la temperatura a los 7 minutos.', expect: [{ id: 'interpolacion-lineal', top: 2 }] },
+  { id: 'h3-ritmo', source: 'ciega', text: 'Se mide la temperatura de un horno cada 2 minutos. Calcula la velocidad de calentamiento en cada instante.', expect: [{ id: 'derivar-tabla', top: 1 }] },
+  { id: 'h3-biseccion', source: 'ciega', text: 'Sea f(x) = cos(x) - x. Encuentra la raíz con bisección en [0, 1].', expect: [{ id: 'biseccion', top: 1 }] },
+  { id: 'h3-anio', source: 'ciega', text: 'Estima la población en 1995 a partir de los censos de cada década.', expect: [{ id: 'interpolacion-lineal', top: 3 }] },
+  { id: 'h3-rapidez', source: 'ciega', text: '¿Con qué rapidez cambia la concentración en t = 4?', expect: [{ id: 'derivar-tabla', top: 2 }] },
+];

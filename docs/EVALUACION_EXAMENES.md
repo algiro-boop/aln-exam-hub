@@ -20,6 +20,10 @@ Evaluación hecha con el **texto original** de los apartados de las Partes 2 de 
 
 **Lectura**: en la primera ejecución, en **22 de 23** apartados del conjunto principal había una ficha adecuada entre las 3 primeras, pero solo en **15 de 23** era la primera. Hay que mirar siempre las 3 primeras recomendaciones, no solo la primera.
 
+### Prueba ciega en la URL pública
+
+Con un enunciado nuevo de 5 apartados (horno + raíz de cos x − x), escrito después de todo lo anterior: **3 de 5 con la ficha adecuada en 1.ª posición, 1 en 2.ª y 1 sin ninguna adecuada entre las 3 primeras**. El fallo: «estima la temperatura a los 7 minutos» no sugería interpolar. Se añadieron dos reglas generales: valor en un punto intermedio → interpolar, y ritmo/velocidad de cambio de una magnitud → derivar. Ahora pasan los 5 y otras 3 frases de control.
+
 ### Fallos encontrados y corregidos
 
 1. **Falsos avisos de «Tema 4»** en ejercicios de T2/T3: interpolación con el «Power method» (que en el examen es el algoritmo de Neville) y ecuaciones normales del ajuste. El aviso se disparaba con «sistema de ecuaciones lineales». Ahora solo salta con métodos propios del Tema 4 (LU/Doolittle, Cholesky, Jacobi, Gauss-Seidel, SOR/SSOR, gradiente conjugado, precondicionado). Los 4 ejercicios realmente del Tema 4 se siguen detectando.

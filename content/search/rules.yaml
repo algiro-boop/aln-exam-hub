@@ -74,6 +74,22 @@
   reason: "Un ritmo (cantidad por unidad de tiempo) se integra para obtener el total acumulado."
   feature: "ritmo → total: integrar"
 
+- id: valor-en-un-punto
+  # «estima la temperatura a los 7 minutos», «aproxima f en x = 2.3»: interpolación directa
+  any: ['(estim|aproxim|calcul|obten|predic|determin)\w* .{0,50}(a los|a las|en (t|x) ?=|para (t|x) ?=|en el instante|en el punto) ?\d', '(estim|aproxim|predic)\w* .{0,50}en (el (ano )?)?(1[89]|20)\d\d\b', 'valor (intermedio|entre (dos )?nodos)']
+  none: ['deriv', 'velocidad', 'aceleracion', 'pendiente', 'integral', 'area', 'raiz', 'alcanza', 'error', 'cuando', 'ritmo', 'tasa', 'maxim', 'minim']
+  boost: {interpolacion-lineal: 6, spline-cubico: 5, lagrange: 3, newton-diferencias-divididas: 2}
+  reason: "Valor en un punto que no es nodo: interpola (lineal si basta, spline o polinomio si quieres más precisión)."
+  feature: "valor en un punto intermedio → interpolar"
+
+- id: ritmo-de-cambio
+  # «velocidad de calentamiento», «ritmo de cambio», «tasa de variación»: es una derivada
+  any: ['velocidad de (calentamiento|enfriamiento|crecimiento|cambio|variacion|reaccion|llenado|vaciado|evaporacion|disolucion)', '(ritmo|tasa) de (cambio|variacion|crecimiento|decrecimiento|calentamiento|enfriamiento)', 'rapidez con (la )?que (cambia|crece|varia|aumenta|disminuye)', 'con que rapidez']
+  boost: {derivar-tabla: 9, df-centradas: 6, derivar-interpolante: 3}
+  penalize: {integral-acumulada: 3}
+  reason: "Un ritmo de cambio es una derivada: deriva los datos con diferencias finitas."
+  feature: "ritmo de cambio → derivar"
+
 - id: cuando-alcanza
   any: ['cuando (alcanza|llega|vale|supera|es igual|se hace|toma el valor|cruza)', 'en que (instante|momento|tiempo|punto|valor de)', 'instante en (el )?que', 'umbral', 'para que (valor|x|t)']
   none: ['maxim', 'minim', 'optim', 'mas (alt|baj|grande|pequen)', '(mayor|menor) (valor|temperatura|altura|nivel)']

@@ -6,7 +6,7 @@ import index from '../src/generated/index.json' with { type: 'json' };
 import { SearchEngine } from '../src/search/engine';
 import type { SearchIndex } from '../src/types';
 import { CASES, MULTIPART, MULTIPART_EXPECT, type Case } from '../tests/cases';
-import { HOLDOUT, HOLDOUT2 } from '../tests/holdout';
+import { HOLDOUT, HOLDOUT2, HOLDOUT3 } from '../tests/holdout';
 
 const engine = new SearchEngine(index as unknown as SearchIndex);
 const lines: string[] = [];
@@ -50,6 +50,8 @@ lines.push('', '## Casos de control (1.ª tanda)', '', 'Redactados después del 
 runSet(HOLDOUT);
 lines.push('', '## Casos de control (2.ª tanda)', '', 'Redactados tras ajustar con la 1.ª tanda. **Antes de retocar reglas: 6/12** (medida honesta de generalización a redacciones nuevas). Después: ritmo → volumen, posición → velocidad/aceleración, «desborda», «reutilizar ya calculados», «compara iteraciones», «equilibrio» → mínimo.', '', ...HEADER);
 runSet(HOLDOUT2);
+lines.push('', '## Prueba ciega (3.ª tanda)', '', 'Enunciado nuevo probado en la URL pública. **Sin retocar: 3 de 5 apartados con la ficha adecuada en 1.ª posición, 1 en 2.ª y 1 sin ella.** Se añadieron las reglas «valor en un punto» → interpolar y «ritmo de cambio» → derivar.', '', ...HEADER);
+runSet(HOLDOUT3);
 
 lines.push('', '## Enunciado con varios apartados', '');
 const an = engine.analyze(MULTIPART);

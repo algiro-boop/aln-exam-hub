@@ -97,6 +97,18 @@ Redactados tras ajustar con la 1.ª tanda. **Antes de retocar reglas: 6/12** (me
 | h2-velocidad-converg | control 2 | orden-convergencia (≤3) | biseccion, orden-convergencia, estudio-orden-convergencia, secante, criterios-parada | ✅ |
 | h2-equilibrio | control 2 | newton-optimizacion (≤3) | trapecio, newton-optimizacion, cancelacion-catastrofica, raiz-de-datos, integral-acumulada | ✅ |
 
+## Prueba ciega (3.ª tanda)
+
+Enunciado nuevo probado en la URL pública. **Sin retocar: 3 de 5 apartados con la ficha adecuada en 1.ª posición, 1 en 2.ª y 1 sin ella.** Se añadieron las reglas «valor en un punto» → interpolar y «ritmo de cambio» → derivar.
+
+| Caso | Origen | Esperado | Obtenido (top 5) | Estado |
+|---|---|---|---|---|
+| h3-valor-intermedio | ciega | interpolacion-lineal (≤2) | interpolacion-lineal, interpolacion-inversa, newton-diferencias-divididas, medir-tiempo-complejidad, spline-cubico | ✅ |
+| h3-ritmo | ciega | derivar-tabla (≤1) | derivar-tabla, derivar-interpolante, interpolacion-inversa, df-centradas, velocidad-posicion-aceleracion | ✅ |
+| h3-biseccion | ciega | biseccion (≤1) | biseccion, busqueda-incremental, newton-optimizacion, newton-seguro, raiz-de-datos | ✅ |
+| h3-anio | ciega | interpolacion-lineal (≤3) | interpolacion-lineal, medir-tiempo-complejidad, spline-cubico, orden-convergencia, estudio-orden-convergencia | ✅ |
+| h3-rapidez | ciega | derivar-tabla (≤2) | ajuste-exponencial-concentrado, derivar-tabla, newton-raphson, ajuste-no-lineal, df-centradas | ✅ |
+
 ## Enunciado con varios apartados
 
 | Apartado detectado | Top 3 | Esperado | Estado |
@@ -107,7 +119,7 @@ Redactados tras ajustar con la 1.ª tanda. **Antes de retocar reglas: 6/12** (me
 | Ej. 2 · (a) | secante, busqueda-parabolica, raiz-de-datos | secante (≤1) | ✅ |
 | Ej. 2 · (b) | orden-convergencia, estudio-orden-convergencia, newton-sin-derivada | orden-convergencia (≤1) | ✅ |
 
-**Resultado: 80/80 correctos** (0 fallos conocidos documentados, 0 fallos sin documentar).
+**Resultado: 85/85 correctos** (0 fallos conocidos documentados, 0 fallos sin documentar).
 
 ## Metodología y lectura honesta de los números
 

@@ -7,7 +7,7 @@ import { normalizeForRules, SearchEngine, splitStatement } from '../src/search/e
 import { editDistance, normalize, stem, tokens } from '../src/search/text';
 import type { Content, SearchIndex } from '../src/types';
 import { CASES, MULTIPART, MULTIPART_EXPECT } from './cases';
-import { HOLDOUT, HOLDOUT2 } from './holdout';
+import { HOLDOUT, HOLDOUT2, HOLDOUT3 } from './holdout';
 
 const engine = new SearchEngine(index as unknown as SearchIndex);
 const C = content as unknown as Content;
@@ -78,7 +78,7 @@ describe('búsqueda: asociaciones básicas', () => {
 });
 
 describe('casos de examen (paráfrasis) y de control', () => {
-  for (const c of [...CASES, ...HOLDOUT, ...HOLDOUT2].filter((x) => !x.known)) {
+  for (const c of [...CASES, ...HOLDOUT, ...HOLDOUT2, ...HOLDOUT3].filter((x) => !x.known)) {
     it(`${c.id} — ${c.source}`, () => {
       const r = engine.search(c.text);
       const ranking = r.hits.map((h) => h.id);
