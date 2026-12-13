@@ -1,0 +1,35 @@
+{
+  "name": "aln-exam-hub",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "content": "tsx scripts/build-content.ts",
+    "dev": "npm run content && vite",
+    "build": "npm run content && tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "npm run content && vitest run",
+    "test:python": "npm run content && python3 tests/python/run_snippets.py",
+    "validate": "npm run content && tsx scripts/validate.ts",
+    "check": "npm run test && npm run test:python && npm run validate",
+    "inventory": "npm run content && tsx scripts/inventory.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "marked": "^18.4.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

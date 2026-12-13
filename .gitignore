@@ -1,0 +1,8 @@
+node_modules/
+dist/
+src/generated/
+*.log
+.DS_Store
+__pycache__/
+.vite/
+tsconfig.tsbuildinfo

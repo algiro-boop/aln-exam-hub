@@ -1,0 +1,572 @@
+# Reglas deterministas sobre el texto NORMALIZADO (minúsculas, sin tildes, ² → 2).
+#   all: todas las expresiones deben aparecer · any: al menos una · none: ninguna.
+#   boost / penalize: puntos que se suman / restan a cada ficha o receta (escala: la mejor
+#   coincidencia léxica vale 10 puntos; una regla fuerte suma 6-8).
+#   reason: explicación que ve el usuario · feature: etiqueta «detectado: …».
+
+# ======================= asociaciones del enunciado (patrones de examen) =======================
+- id: velocidad-a-distancia
+  all: ['velocidad']
+  any: ['distancia', 'recorrid', 'posicion', 'espacio', 'desplazamiento', 'donde esta']
+  none: ['posiciones? y (sus |las )?velocidades', 'velocidades? y (sus |las )?posiciones']
+  boost: {trapecio: 5, integral-acumulada: 5, simpson: 2, velocidad-posicion-aceleracion: 7}
+  reason: "La distancia/posición es la integral de la velocidad: integra los datos de v(t)."
+  feature: "velocidad → distancia: integrar"
+
+- id: posicion-a-derivadas
+  all: ['posicion|altura|desplazamiento|trayectoria|x\(t\)']
+  any: ['velocidad', 'aceleracion', 'rapidez', 'deceleracion', 'frena']
+  none: ['posiciones? y (sus |las )?velocidades', 'velocidades? y (sus |las )?posiciones', 'a partir de (la|las) velocidad']
+  boost: {derivar-tabla: 6, df-centradas: 4, derivar-interpolante: 2}
+  reason: "Velocidad y aceleración son la 1.ª y 2.ª derivada de la posición: deriva los datos con diferencias finitas."
+  feature: "posición → velocidad/aceleración: derivar"
+
+- id: velocidad-a-aceleracion
+  all: ['velocidad', 'aceleracion']
+  none: ['velocidades? y posicion', 'posiciones? y (sus |las )?velocidades']
+  boost: {derivar-tabla: 6, df-centradas: 3, df-adelantadas-atrasadas: 2, velocidad-posicion-aceleracion: 5}
+  reason: "La aceleración es la derivada de la velocidad: deriva los datos con diferencias finitas."
+  feature: "velocidad → aceleración: derivar"
+
+- id: posicion-a-velocidad
+  all: ['posicion']
+  any: ['calcul\w* (la )?velocidad', 'estima\w* (la )?velocidad', 'velocidad (en|a partir)', 'aceleracion']
+  none: ['velocidad(es)? (medid|conocid|dad)', 'posiciones? y (sus |las )?velocidades']
+  boost: {derivar-tabla: 5, df-centradas: 3, derivar-interpolante: 2}
+  reason: "La velocidad es la derivada de la posición (y la aceleración, la segunda derivada)."
+  feature: "posición → velocidad/aceleración: derivar"
+
+- id: hermite-valores-y-derivadas
+  any: ['posiciones? y (sus |las )?velocidades', 'velocidades? y posiciones', 'valores? y (sus )?derivadas', 'derivadas? (conocidas|en los nodos|en cada nodo)', 'pendientes? (conocidas|en los nodos)', 'y\s*'' ?en los nodos', '\bhermite\b']
+  boost: {hermite: 6, hermite-a-trozos: 6, posicion-velocidad-hermite: 6}
+  penalize: {lagrange: 2}
+  reason: "Conoces valores y derivadas en los nodos: la interpolación de Hermite usa ambos."
+  feature: "valores + derivadas → Hermite"
+
+- id: ruido-derivar
+  any: ['ruid', 'dispers', 'experimental']
+  none: ['errores? de (las )?medidas?', 'incertidumbre']
+  boost: {ajuste-polinomico: 3, regresion-lineal: 2, calidad-ajuste: 1}
+  penalize: {lagrange: 3, vandermonde: 3, newton-diferencias-divididas: 3, neville: 3, runge-chebyshev: 2}
+  reason: "Datos con ruido: ajustar por mínimos cuadrados en vez de interpolar (un interpolante reproduce el ruido)."
+  feature: "datos con ruido → ajuste"
+
+- id: ruido-y-derivada
+  all: ['ruid|dispers|experimental']
+  any: ['deriv', 'pendiente', 'tasa', 'aceleracion', 'velocidad']
+  boost: {derivar-datos-ruido: 7, ruido-ajustar-derivar-integrar: 6}
+  penalize: {df-centradas: 1}
+  reason: "Derivar datos ruidosos amplifica el ruido: ajusta (o suaviza) primero y deriva el modelo."
+  feature: "ruido + derivada → ajustar y derivar el modelo"
+
+- id: ruido-y-area
+  all: ['ruid|dispers|experimental']
+  any: ['area', 'integr', 'total', 'acumulad']
+  boost: {integrar-datos-ruido: 6, ruido-ajustar-derivar-integrar: 4}
+  reason: "Integrar promedia el ruido; aun así, compara trapecio sobre datos con la integral del ajuste."
+  feature: "ruido + área"
+
+- id: tasa-a-total
+  any: ['(por|/) ?(segundo|minuto|hora|dia|s\b|min\b|h\b)', 'caudal', 'potencia', 'ritmo', 'tasa de', 'flujo']
+  all: ['total|acumulad|volumen|cantidad|(han|ha) (pasado|entrado|salido|consumido|caido)|energia|consum']
+  none: ['velocidad media']
+  boost: {trapecio: 8, simpson: 4, integral-acumulada: 3}
+  reason: "Un ritmo (cantidad por unidad de tiempo) se integra para obtener el total acumulado."
+  feature: "ritmo → total: integrar"
+
+- id: cuando-alcanza
+  any: ['cuando (alcanza|llega|vale|supera|es igual|se hace|toma el valor|cruza)', 'en que (instante|momento|tiempo|punto|valor de)', 'instante en (el )?que', 'umbral', 'para que (valor|x|t)']
+  none: ['maxim', 'minim', 'optim', 'mas (alt|baj|grande|pequen)', '(mayor|menor) (valor|temperatura|altura|nivel)']
+  boost: {interpolacion-inversa: 6, raiz-de-datos: 5, raiz-datos-tabulados: 7, biseccion: 1}
+  reason: "«¿Cuándo vale…?» es una raíz de f(t) − valor; con datos, interpolación (inversa) entre nodos."
+  feature: "¿cuándo alcanza un valor? → raíz / interpolación inversa"
+
+- id: solo-en-nodos
+  any: ['solo (se conoce|conocemos|disponemos|tenemos)', 'datos discretos', 'tabulad', 'tabla de (valores|datos)', 'puntos discretos', 'definen implicitamente', 'no (se conoce|tenemos|disponemos de) (la )?expresion', 'malla']
+  boost: {derivar-tabla: 3, raiz-de-datos: 3, trapecio: 2, spline-cubico: 2, optimo-datos-discretos: 2}
+  reason: "La función solo se conoce en nodos: usa métodos discretos (DF, trapecio) o un interpolante."
+  feature: "función solo en nodos → métodos discretos"
+
+- id: maximo-minimo
+  any: ['maxim', 'minim', 'optim', 'extremo relativo', 'punto critico', '\bpico\b', 'equilibrio', 'energia (potencial )?minima', 'mas (alt|baj|grande|pequen)', '(mayor|menor) (valor|temperatura|altura|nivel)']
+  none: ['(numero|n) maximo de iteraciones', 'max_iter', 'error (relativo |absoluto )?maximo', 'maximo numero', 'minimo numero', 'minimos cuadrados', 'mayor numero representable', 'minimo (normal|subnormal|positivo)', 'tiempo maximo']
+  boost: {newton-optimizacion: 6, secante-optimizacion: 3, seccion-aurea: 3, optimo-datos-discretos: 4}
+  reason: "Un máximo/mínimo cumple f'(x) = 0: deriva y busca la raíz de la derivada (Newton para optimización)."
+  feature: "máximo/mínimo → f'(x) = 0"
+
+- id: optimo-con-datos
+  all: ['maxim|minim|optim|mas (alt|baj)|(mayor|menor) (valor|temperatura|altura|nivel)']
+  any: ['datos', 'tabla', 'nodos', 'discret', 'medid', 'registrad', 'cada (hora|minuto|segundo|dia)']
+  none: ['minimos cuadrados', 'maximo de iteraciones']
+  boost: {optimo-datos-discretos: 6, derivar-tabla: 2, spline-cubico: 2}
+  reason: "Óptimo de datos: interpola (spline) o usa DF para f' y f'', y aplica Newton a f'."
+  feature: "óptimo de datos tabulados"
+
+- id: derivada-casi-cero
+  all: ['newton|tangente']
+  any: ['derivada .{0,20}(nula|cero|pequena|proxima a cero|cercana a cero)', 'se disparan', 'pasos? enormes?', "f'\\(x\\) ?(=|es) ?0", 'division por cero', 'tangente horizontal', 'diverge', 'oscila', 'se sale']
+  boost: {newton-seguro: 8, biseccion: 3, criterios-parada: 2}
+  reason: "Con f' ≈ 0 el paso de Newton es enorme (inestable): usa una versión segura con bisección o acota la raíz."
+  feature: "derivada ≈ 0 → Newton inestable"
+
+- id: raices-multiples
+  any: ['multiplicidad', 'raiz (doble|triple|multiple)', 'raices multiples', 'convergencia (es )?lineal', 'u ?= ?f ?/ ?f']
+  boost: {newton-raices-multiples: 8, orden-convergencia: 2}
+  reason: "En raíces múltiples Newton converge solo linealmente; usa x − m·f/f' o Newton sobre f/f'."
+  feature: "raíz múltiple"
+
+- id: orden-convergencia
+  any: ['orden de convergencia', 'velocidad de convergencia', 'compar\w* .{0,60}iteraciones', 'iteraciones .{0,60}compar', 'cual converge (mas|antes)', 'converge (lineal|cuadratic)', 'convergencia (lineal|cuadratica|superlineal)', 'estima\w* (el |numericamente el )?orden', 'razon de convergencia']
+  boost: {orden-convergencia: 8, estudio-orden-convergencia: 5}
+  reason: "El orden se estima con el cociente de logaritmos de pasos o errores sucesivos."
+  feature: "orden de convergencia"
+
+- id: cambio-de-signo
+  any: ['cambio de signo', 'signos? opuestos?', 'f\(a\) ?\*? ?f\(b\)', 'acotad', 'intervalo inicial', 'bolzano']
+  boost: {biseccion: 4, regula-falsi: 2, ridder: 2, newton-seguro: 2}
+  reason: "Con un intervalo con cambio de signo los métodos cerrados (bisección, regula falsi, Ridder) garantizan convergencia."
+  feature: "intervalo con cambio de signo"
+
+- id: regula-falsi
+  any: ['regula falsi', 'falsa posicion', 'extremo (fijo|que no se mueve|estancado|se queda)', 'illinois', 'gamma ?= ?2']
+  boost: {regula-falsi: 9}
+  reason: "Regula falsi: un extremo puede quedarse fijo en funciones convexas; la variante con γ lo corrige."
+  feature: "regula falsi"
+
+- id: todas-las-raices
+  any: ['todas las (raices|soluciones|ceros)', 'cuantas (raices|soluciones)', 'localiza\w* (las|todas)']
+  boost: {busqueda-incremental: 7, todas-las-raices: 7}
+  reason: "Para todas las raíces: barrido con paso dx para acotarlas y refinamiento de cada una."
+  feature: "todas las raíces"
+
+- id: sin-derivada
+  any: ['sin (usar |conocer |calcular )?(la )?derivada', 'no (se dispone|disponemos|tenemos|se conoce) (de )?la derivada', 'derivada (desconocida|no disponible)']
+  boost: {secante: 5, newton-sin-derivada: 4, biseccion: 1}
+  reason: "Sin derivada: secante (dos puntos) o Steffensen/variantes (un punto)."
+  feature: "sin derivada"
+
+- id: marouane-steffensen
+  any: ['marouane', 'steffensen', 'x0 ?\+ ?f\(x0\) ?/ ?2', 'arrastrar una (sola )?estimacion']
+  boost: {newton-sin-derivada: 8}
+  reason: "Método tipo Steffensen: secante con un punto auxiliar x + f(x)·k."
+  feature: "Steffensen / Marouane"
+
+- id: jfs
+  any: ['\bjfs\b', 'johan frederik']
+  boost: {raiz-de-datos: 8, newton-datos-jfs: 7}
+  reason: "JFS: Newton sobre los nodos con derivada por diferencias centradas."
+  feature: "Newton sobre datos (JFS)"
+
+- id: newton-datos
+  all: ['newton']
+  any: ['datos', 'nodos', 'discret', 'tabla', 'malla']
+  none: ['interpol', 'diferencias divididas']
+  boost: {raiz-de-datos: 5, newton-datos-jfs: 5}
+  reason: "Newton no es aplicable tal cual a datos: aproxima f' con DF y trabaja sobre los nodos (o interpola)."
+  feature: "Newton con datos discretos"
+
+- id: parabolica-muller
+  any: ['busqueda parabolica', 'muller', 'tres puntos (iniciales|anteriores)', 'parabola que pasa por (los )?tres']
+  boost: {busqueda-parabolica: 9}
+  reason: "Tres puntos y una parábola: búsqueda parabólica (Müller), generalización de la secante."
+  feature: "búsqueda parabólica (3 puntos)"
+
+- id: halley
+  any: ['halley', 'orden (3|tres)', 'tercer orden', 'convergencia cubica']
+  boost: {halley-chebyshev: 8}
+  reason: "Métodos de orden 3 (Halley/Chebyshev) usan también f''."
+  feature: "orden 3"
+
+- id: newton-seguro
+  all: ['newton']
+  any: ['segur', 'safe', 'hibrid', 'se descarta y se sustituye', 'dentro de (las )?cotas']
+  boost: {newton-seguro: 9}
+  reason: "Newton seguro: paso de Newton si queda dentro del intervalo; si no, bisección."
+  feature: "Newton seguro"
+
+- id: criterios-parada
+  any: ['criterio de parada', 'tolerancia', '(numero )?maximo de iteraciones', 'max_iter', 'iterar infinitamente', 'compruebe? que (la solucion )?(esta )?converg', '\bswitch\b', 'devolviendo un none']
+  boost: {criterios-parada: 5}
+  reason: "Define bien la parada: paso relativo, residuo, máximo de iteraciones y detección de divergencia."
+  feature: "criterio de parada"
+
+- id: seccion-aurea
+  any: ['seccion aurea', 'golden', 'busqueda interna', 'dos puntos (interiores|dentro)', 'f\(x1\) ?> ?f\(x2\)']
+  boost: {seccion-aurea: 9}
+  reason: "Búsqueda interna / sección áurea: mínimo sin derivadas reduciendo el intervalo."
+  feature: "búsqueda interna (mínimo sin derivadas)"
+
+- id: gradiente
+  any: ['descenso (de|por) gradiente', 'tasa de aprendizaje', 'learning rate', '\balpha\b.*\bgradiente\b', 'gradiente numerico']
+  none: ['gradiente conjugado']
+  boost: {descenso-gradiente: 8, minimizar-perdida-gradiente: 5}
+  reason: "Descenso de gradiente: θ ← θ − α∇f con el gradiente por diferencias centradas."
+  feature: "descenso de gradiente"
+
+- id: perdida-no-lineal
+  any: ['funcion de perdida', 'error cuadratico medio', '\becm\b', 'no (se )?pueden? usar las ecuaciones normales', 'minimiza\w* (el|la) (error|perdida|suma)', 'parametro concentrado', 'a\*']
+  boost: {ajuste-no-lineal: 6, descenso-gradiente: 2, ajuste-exponencial-concentrado: 3}
+  reason: "Modelo no lineal en los parámetros: escribe la pérdida y minimízala (no hay ecuaciones normales lineales)."
+  feature: "ajuste no lineal (pérdida)"
+
+- id: modelo-no-lineal-parametros
+  any: ['cos ?\( ?b', 'sin ?\( ?b', 'e\^ ?\( ?-? ?(lambda|b|k)', 'exp ?\( ?-? ?(lambda|b|k)']
+  all: ['ajust|parametr|modelo']
+  boost: {ajuste-no-lineal: 4, linealizacion: 2}
+  reason: "Hay parámetros dentro de funciones no lineales: ajuste no lineal (o linealizar si es exponencial)."
+  feature: "parámetros dentro de una función no lineal"
+
+- id: ecuaciones-normales
+  any: ['ecuaciones normales', 'combinacion lineal de (funciones|terminos)', 'funciones base', 'a_?kj', 'lstsq']
+  none: ['no (se )?pueden? usar las ecuaciones normales']
+  boost: {ajuste-combinacion-lineal: 7, ajuste-polinomico: 3}
+  reason: "Modelo lineal en los coeficientes: ecuaciones normales A·a = b."
+  feature: "ecuaciones normales"
+
+- id: base-logaritmica
+  all: ['log']
+  any: ['ajust', 'modelo', 'minimos cuadrados', 'combinacion']
+  boost: {ajuste-combinacion-lineal: 4}
+  reason: "Funciones base logarítmicas: combinación lineal de funciones."
+  feature: "base logarítmica"
+
+- id: exponencial
+  all: ['exponencial|e\^|exp\(|decaimiento']
+  any: ['ajust', 'modelo', 'datos', 'parametro']
+  boost: {linealizacion: 5, ajuste-no-lineal: 3, ajuste-exponencial-concentrado: 4}
+  reason: "Modelo exponencial: linealiza con logaritmos o ajusta directamente (no lineal)."
+  feature: "modelo exponencial"
+
+- id: ley-lineal-derivada
+  any: ['modulo tangente', 'd ?sigma ?/ ?d ?(epsilon|eps)', 'a ?\+ ?b ?\*? ?(sigma|r\b|y\b)', 'ley lineal', 'determina\w* (las constantes )?a y b']
+  none: ['integral']
+  boost: {ley-lineal-magnitudes-derivadas: 7, regresion-lineal: 5, integral-acumulada-regresion: 3}
+  reason: "Ley lineal entre magnitudes (una puede ser derivada o integral): calcula ambas y haz regresión."
+  feature: "ley lineal Y = a + b·X"
+
+- id: integral-ley
+  any: ['integral (de )?\w+ ?d ?t ?= ?a', 'integral acumulada', 'acumulad', 'integral de \w+ entre 0 y t', 'integral .{0,40}(=|es igual a) ?a ?\+ ?b']
+  boost: {integral-acumulada: 7, integral-acumulada-regresion: 6, regresion-lineal: 5}
+  reason: "Integral acumulada (trapecio acumulado) en cada nodo."
+  feature: "integral acumulada"
+
+- id: regresion
+  any: ['regresion', 'linregress', 'pendiente y (la )?ordenada', 'recta de (minimos cuadrados|ajuste|regresion)']
+  boost: {regresion-lineal: 7}
+  reason: "Recta de mínimos cuadrados."
+  feature: "regresión lineal"
+
+- id: calidad-ajuste
+  any: ['outlier', 'atipic', 'aberrante', 'anscombe', '\br\^?2\b', 'coeficiente de determinacion', 'validacion cruzada', 'sobreajuste', 'ridge', 'que metodo .{0,40}(usarias|utilizarias|elegirias|sugieres|recomiendas|aplicarias)', 'que tipo de ajuste', 'conjuntos de datos', 'indica (que|el) metodo']
+  boost: {calidad-ajuste: 7}
+  reason: "Evalúa el ajuste: R², residuos, outliers, validación cruzada."
+  feature: "calidad / elección del ajuste"
+
+- id: saltos
+  any: ['saltos?', 'discontinu', 'serrucho', 'diente de sierra', 'reinici', 'segmentos?']
+  boost: {ajuste-por-tramos: 6, senal-serrucho-tramos: 7}
+  penalize: {spline-cubico: 1, lagrange: 2}
+  reason: "Datos con saltos: segmenta y trata cada tramo por separado (un interpolante global oscila en el salto)."
+  feature: "discontinuidades → por tramos"
+
+- id: datos-reducidos
+  any: ['medias? (por|de cada|en cada) (sub)?intervalo', 'medianas?', 'reduc\w* (los|el numero de) datos', 'promediad', 'puntos promedio', 'base de datos (reducida|simplificada)', '200 (personas|datos)']
+  boost: {ajuste-por-tramos: 5, calidad-ajuste: 2}
+  reason: "Muchos datos ruidosos: sustitúyelos por medias/medianas por subintervalo antes de interpolar o derivar."
+  feature: "reducir datos promediando"
+
+# ======================= integración =======================
+- id: integral-generica
+  any: ['integral', 'integr', '\barea\b']
+  none: ['integral acumulada']
+  boost: {trapecio: 2, simpson: 2}
+  reason: "Integración numérica: trapecio/Simpson sobre datos; Gauss si puedes evaluar f donde quieras."
+  feature: "integral"
+
+- id: simpson
+  any: ['simpson']
+  boost: {simpson: 8}
+  reason: "Simpson pedido explícitamente."
+- id: trapecio
+  any: ['trapecio', 'trapz', 'trapezoid']
+  none: ['richardson', 'romberg']
+  boost: {trapecio: 8}
+  reason: "Trapecio pedido explícitamente."
+- id: gauss
+  any: ['gauss(-| )?legendre', 'cuadratura (de )?gauss', '\bgauss\b']
+  none: ['gauss(-| )?seidel', 'gauss(-| )?jordan', 'eliminacion gaussiana']
+  boost: {gauss-legendre: 7}
+  reason: "Gauss-Legendre: máxima precisión con pocos puntos si puedes evaluar f en cualquier x."
+- id: romberg
+  any: ['romberg']
+  boost: {romberg: 8, trapecio-richardson-romberg: 4}
+  reason: "Romberg: trapecio + Richardson repetido."
+- id: richardson
+  any: ['richardson', 'extrapolacion']
+  boost: {richardson: 8, trapecio-richardson-romberg: 4}
+  reason: "Richardson combina dos pasos h y h/2 para eliminar el término dominante del error."
+- id: clenshaw
+  any: ['clenshaw', 'curtis']
+  boost: {clenshaw-curtis: 9}
+  reason: "Cuadratura de Clenshaw-Curtis."
+- id: impropias
+  all: ['integr']
+  any: ['impropi', 'infinito', 'singular', 'no acotad', '1 ?/ ?sqrt', 'diverge en']
+  boost: {integrales-impropias: 7}
+  reason: "Integral impropia: cambio de variable, truncar o Gauss (no evalúa los extremos)."
+  feature: "integral impropia"
+- id: paso-no-uniforme
+  any: ['no equiespaciad', 'paso (no uniforme|variable)', 'irregular', 'no estan equiespaciados']
+  boost: {trapecio: 2, derivar-tabla: 2}
+  penalize: {romberg: 4, richardson: 2, simpson: 1}
+  reason: "Paso no uniforme: trapecio y np.gradient lo admiten; Romberg/Richardson necesitan paso constante."
+  feature: "paso no uniforme"
+
+# ======================= derivación =======================
+- id: derivada-generica
+  any: ['deriv']
+  none: ['segunda derivada', "f''", 'ruid']
+  boost: {df-centradas: 4, derivar-tabla: 4}
+  reason: "Derivación numérica: diferencias finitas (centradas si hay vecinos a ambos lados)."
+- id: derivada-tabla
+  all: ['deriv']
+  any: ['datos', 'tabla', 'nodos', 'malla', 'discret', 'medid']
+  boost: {derivar-tabla: 5, df-centradas: 2}
+  reason: "Derivar datos: diferencias finitas (centradas dentro, adelantadas/atrasadas en los extremos)."
+  feature: "derivar datos"
+- id: derivada-fuera-de-nodo
+  all: ['deriv|velocidad|aceleracion|pendiente']
+  any: ['no (es|coincide con) (un|ningun|uno de los) (nodo|punto|dato)', 'fuera de los (nodos|puntos|datos)', 'x ?= ?\d+[.,]\d{2,}', 'entre (dos )?nodos', 'instante intermedio', 'punto intermedio', 't ?= ?\d+[.,]\d+']
+  boost: {derivar-interpolante: 6, spline-cubico: 2}
+  reason: "Derivada en un punto que no es nodo: interpola (spline/polinomio) y deriva el interpolante."
+  feature: "derivada fuera de los nodos"
+- id: extremos-malla
+  all: ['deriv|diferencias finitas|\bdf\b']
+  any: ['extremos', 'primer (y|o) (el )?ultimo', 'nodos? fantasma', 'ghost', 'frontera', 'borde']
+  boost: {df-adelantadas-atrasadas: 6}
+  reason: "En los extremos no hay vecinos a ambos lados: usa fórmulas adelantadas/atrasadas del mismo orden (o nodos fantasma)."
+  feature: "derivada en los extremos"
+- id: adelantadas-atrasadas
+  any: ['atrasad', 'adelantad', 'progresiv', 'regresiv', 'hacia (atras|delante)']
+  all: ['deriv|diferencias|formula']
+  boost: {df-adelantadas-atrasadas: 6}
+  reason: "Fórmulas adelantadas/atrasadas: usan solo puntos a un lado (extremos de la malla, datos en tiempo real)."
+  feature: "DF adelantadas/atrasadas"
+- id: segunda-derivada
+  any: ["segunda derivada", "derivada segunda", "f''", "y''", "d2"]
+  boost: {df-centradas: 3}
+  reason: "Segunda derivada centrada: (f_{i+1} − 2f_i + f_{i−1})/h²."
+- id: edo
+  any: ['\bedo\b', 'ecuacion diferencial', 'condiciones de contorno', "f''\\(x\\) ?=", "y'' ?=", 'd\^?2 ?f ?/ ?d ?x']
+  boost: {edo-diferencias-finitas: 8}
+  reason: "EDO por diferencias finitas: discretiza, monta el sistema lineal (o la recurrencia) y resuélvelo."
+  feature: "EDO → diferencias finitas"
+- id: richardson-derivadas
+  all: ['richardson']
+  any: ['deriv']
+  boost: {richardson: 3}
+  reason: "Richardson aplicado a derivadas."
+- id: h-optimo
+  any: ['h optimo', 'paso optimo', 'elegir (el )?(valor de )?h', 'valor de h', 'redondeo.*truncamiento', 'truncamiento.*redondeo', 'h mas pequeno']
+  boost: {truncamiento-redondeo: 8, metodo-vs-exacta-h-optimo: 5}
+  reason: "Truncamiento (∝ hᵖ) frente a redondeo (∝ ε/h): el error total tiene un mínimo en un h óptimo."
+  feature: "truncamiento vs redondeo"
+
+# ======================= interpolación =======================
+- id: interpolacion-generica
+  any: ['interpol', 'pase (exactamente )?por']
+  boost: {spline-cubico: 2, lagrange: 2, newton-diferencias-divididas: 1}
+  reason: "Interpolación: pocos datos exactos → polinomio; muchos → spline."
+  feature: "interpolación"
+- id: lagrange
+  any: ['lagrange']
+  boost: {lagrange: 8}
+  reason: "Interpolación de Lagrange pedida explícitamente."
+- id: newton-interpolacion
+  all: ['newton']
+  any: ['diferencias divididas', 'interpol', 'coeficientes del polinomio de newton']
+  boost: {newton-diferencias-divididas: 8}
+  penalize: {newton-raphson: 4, newton-optimizacion: 3}
+  reason: "Newton en interpolación = diferencias divididas (no Newton-Raphson)."
+  feature: "Newton (interpolación)"
+- id: neville
+  any: ['neville']
+  boost: {neville: 9}
+  reason: "Algoritmo de Neville."
+- id: vandermonde
+  any: ['vandermonde']
+  boost: {vandermonde: 8, condicionamiento-interpolacion: 4}
+  reason: "Matriz de Vandermonde (mal condicionada al crecer n)."
+- id: runge-chebyshev
+  any: ['runge', 'chebyshev', 'nodos no equiespaciados', 'cos ?\( ?\( ?2 ?i ?\+ ?1']
+  none: ['halley', 'orden 3']
+  boost: {runge-chebyshev: 8, runge-chebyshev-comparacion: 5}
+  reason: "Fenómeno de Runge: con nodos equiespaciados el polinomio oscila; los nodos de Chebyshev lo evitan."
+  feature: "Runge / Chebyshev"
+- id: spline
+  any: ['spline', 'trazador', 'natural', 'sujeto', 'not-a-knot', 'cubic ?spline']
+  boost: {spline-cubico: 7}
+  reason: "Spline cúbico (natural / sujeto / not-a-knot)."
+- id: interpolacion-lineal
+  any: ['interpolacion lineal', 'interp\b', 'linealmente entre']
+  boost: {interpolacion-lineal: 7}
+  reason: "Interpolación lineal a trozos."
+- id: pocos-datos-exactos
+  any: ['pocos (puntos|datos)', 'sin ruido', 'datos exactos', 'valores exactos']
+  boost: {lagrange: 3, newton-diferencias-divididas: 2, spline-cubico: 2}
+  penalize: {regresion-lineal: 1, ajuste-polinomico: 1}
+  reason: "Pocos datos exactos: interpolar es razonable."
+  feature: "pocos datos exactos → interpolar"
+
+# ======================= métodos de raíces por nombre =======================
+- id: biseccion
+  any: ['biseccion', 'bisection', 'find_root', 'punto medio']
+  boost: {biseccion: 8}
+  reason: "Bisección pedida explícitamente."
+- id: secante
+  any: ['secante', 'secant']
+  boost: {secante: 7}
+  reason: "Secante pedida explícitamente."
+- id: secante-optimo
+  all: ['secante']
+  any: ['maxim', 'minim', 'optim', "f'", 'perdida', 'derivada de']
+  boost: {secante-optimizacion: 7, ajuste-exponencial-concentrado: 2}
+  reason: "Secante aplicada a f'(x) = 0 para optimizar."
+- id: ridder
+  any: ['ridder']
+  boost: {ridder: 9}
+  reason: "Método de Ridder."
+- id: newton-generico
+  any: ['newton', 'raphson', 'tangente']
+  none: ['diferencias divididas', 'interpol', 'cotes']
+  boost: {newton-raphson: 4}
+  reason: "Newton-Raphson: rápido (cuadrático) con derivada y buen valor inicial."
+- id: newton-optimo
+  all: ['newton']
+  any: ['maxim', 'minim', 'optim', "f''", 'segunda derivada']
+  none: ['interpol']
+  boost: {newton-optimizacion: 7}
+  reason: "Newton para optimización: x − f'(x)/f''(x)."
+- id: incremental
+  any: ['incremental', 'barrido', 'rootsearch', 'paso dx']
+  boost: {busqueda-incremental: 7}
+  reason: "Búsqueda incremental para acotar raíces."
+- id: scipy-raices
+  any: ['brentq', 'fsolve', 'root_scalar', 'np\.roots', 'scipy\.optimize', 'brent']
+  boost: {scipy-raices: 6}
+  reason: "Funciones de SciPy para raíces (útiles para verificar)."
+- id: ecuacion-escalar
+  any: ['resuelv\w* .{0,30}\w\(x\) ?= ?', 'ecuacion (no lineal|trascendente)', 'solucion de (la ecuacion )?\w+\(x\) ?=']
+  none: ['sistema', 'matriz', "f''"]
+  boost: {newton-raphson: 7, biseccion: 5, secante: 4, scipy-raices: 4}
+  reason: "Resolver g(x) = h(x) es buscar la raíz de f(x) = g(x) − h(x)."
+  feature: "ecuación → raíz de f(x) = g(x) − h(x)"
+- id: raiz-generica
+  any: ['raiz', 'raices', 'se anula', 'ceros? de', '= ?0']
+  none: ['cuadrada', 'sqrt']
+  boost: {biseccion: 2, newton-raphson: 2, secante: 1}
+  reason: "Búsqueda de raíces."
+  feature: "raíz"
+
+# ======================= T2 =======================
+- id: error-absoluto-relativo
+  any: ['error (absoluto|relativo)', 'cifras (significativas|correctas)', 'compar\w* con (la|el) (solucion |valor )?exact']
+  boost: {error-absoluto-relativo: 5, metodo-vs-exacta-h-optimo: 2}
+  reason: "Errores absoluto/relativo frente al valor exacto."
+  feature: "error frente a la exacta"
+- id: propagacion
+  any: ['propag', 'magnitud(es)? derivada', 'incertidumbre', 'errores? de (las )?medidas?', 'se restan los errores', 'z ?= ?x ?- ?y']
+  boost: {propagacion-errores: 7, incertidumbre-monte-carlo: 3}
+  reason: "Propagación de errores: suma de |∂f/∂xᵢ|·Eᵢ (en sumas y restas se suman los errores absolutos)."
+  feature: "propagación de errores"
+- id: monte-carlo
+  any: ['monte ?carlo', 'simulacion']
+  boost: {incertidumbre-monte-carlo: 6}
+  reason: "Monte Carlo para la incertidumbre."
+- id: coma-flotante
+  any: ['ieee', 'coma flotante', 'punto flotante', 'mantisa', 'sesgo', '\bbias\b', 'subnormal', 'desnormaliz', '\bbits?\b', 'overflow', 'underflow', 'mayor numero representable']
+  boost: {coma-flotante: 7}
+  reason: "Representación IEEE 754."
+  feature: "coma flotante"
+- id: epsilon
+  any: ['epsilon', 'precision de (la )?maquina', 'error de maquina', '1 ?\+ ?eps']
+  boost: {epsilon-maquina: 6}
+  reason: "Épsilon de máquina."
+- id: cancelacion
+  any: ['cancelacion', 'formula cuadratica', 'ecuacion de segundo grado', 'b\^?2 ?- ?4 ?a ?c', 'numeros (muy )?(parecidos|proximos|cercanos)', 'naive', 'version estable', 'raices_naive']
+  boost: {cancelacion-catastrofica: 8}
+  reason: "Restar números casi iguales destruye cifras: reescribe la fórmula."
+  feature: "cancelación catastrófica"
+- id: condicionamiento
+  any: ['condicionamiento', 'numero de condicion', 'mal condicionad', 'bien condicionad', 'cond\(', '\bkappa\b']
+  boost: {condicionamiento-funcion: 4, condicionamiento-matriz: 4}
+  reason: "Condicionamiento: sensibilidad del problema a perturbaciones."
+  feature: "condicionamiento"
+- id: condicionamiento-matriz
+  all: ['condic|cond\(']
+  any: ['matriz', 'sistema', 'vandermonde', 'hilbert', 'coeficientes']
+  boost: {condicionamiento-matriz: 5, condicionamiento-interpolacion: 3}
+  reason: "cond(A) = ‖A‖‖A⁻¹‖: cifras perdidas ≈ log10 cond(A)."
+- id: estabilidad
+  any: ['estabilidad', 'inestable', 'recurrencia', 'algoritmo estable', 'desborda', 'overflow', 'reescrib\w* .{0,40}(evitar|estable)', 'orden (en (el )?que|de) (se )?sum', 'sumar muchos', 'suma compensada', 'kahan', 'acumulacion de errores']
+  boost: {estabilidad-algoritmos: 6}
+  reason: "Estabilidad del algoritmo (distinto del condicionamiento del problema)."
+- id: binario
+  any: ['binari', 'base 2', 'decimal a', 'cambio de base', '0\.1 ?\+ ?0\.2']
+  boost: {conversion-binaria: 6, coma-flotante: 2}
+  reason: "Conversión entre bases."
+
+# ======================= T1 =======================
+- id: primos
+  any: ['primo', 'criba', 'eratostenes']
+  boost: {primos-criba: 8}
+  reason: "Primos: criba para rangos, test hasta √n para números sueltos."
+  feature: "primos"
+- id: digitos
+  any: ['digito', 'cifras? (del|de un|de cada) numero', 'representacion decimal', 'perfectamente par', 'partes? y sum', 'dividiendo la representacion']
+  boost: {digitos-y-particiones: 7}
+  reason: "Propiedades de dígitos: extrae dígitos, genera particiones o construye el número directamente."
+  feature: "dígitos / particiones"
+- id: botones
+  any: ['pulsa', 'botones', '\+1 (o|y) -1', 'minimo numero de operaciones']
+  boost: {digitos-y-particiones: 4, memoizacion-dp: 3}
+  reason: "Mínimo nº de operaciones ±1: construye el objetivo más cercano en lugar de recorrer número a número."
+- id: subarrays
+  any: ['consecutiv', 'periodos?', 'subarray', 'subsecuencia', 'ventana', 'contigu']
+  all: ['suma|balance|total']
+  none: ['primos? consecutivos', 'iteraciones consecutivas']
+  boost: {sumas-prefijas: 8}
+  reason: "Tramos consecutivos con suma dada: sumas prefijas + diccionario (O(n))."
+  feature: "tramos consecutivos → sumas prefijas"
+- id: eficiencia
+  any: ['tiempo razonable', 'segundos', 'eficien', '10\^?(5|6|7|8|9|12|16)', '1e(8|9|12|16)', 'complejidad', 'fuerza bruta']
+  boost: {reducir-espacio-busqueda: 4, medir-tiempo-complejidad: 4, algoritmo-t1-flujo: 4}
+  reason: "Límite de tiempo: mide, extrapola y reduce el espacio de búsqueda."
+  feature: "eficiencia / límite de tiempo"
+- id: espacio-busqueda
+  any: ['espacio de busqueda', 'descartar candidatos', 'modulo 9', 'resto al dividir por 9', 'mismo resto', 'cuadrado perfecto', 'a priori']
+  boost: {reducir-espacio-busqueda: 8}
+  reason: "Reduce candidatos con propiedades necesarias (módulos, cotas, iterar sobre la raíz)."
+  feature: "poda del espacio de búsqueda"
+- id: memo
+  any: ['memoiz', 'recursi', 'programacion dinamica', 'lru_cache', 'subproblemas', '(ya|previamente) calculad', 'reutiliz', 'mismos calculos', 'collatz']
+  none: ['polinomi', 'interpol']
+  boost: {memoizacion-dp: 9}
+  reason: "Memoización / programación dinámica."
+- id: busqueda-binaria
+  any: ['busqueda binaria', 'bisect\b', 'lista ordenada', 'binary search']
+  boost: {busqueda-binaria: 7}
+  reason: "Búsqueda binaria: O(log n)."
+- id: tiempo
+  any: ['perf_counter', 'time\.time', 'medir (el )?tiempo', 'cuanto tarda']
+  boost: {medir-tiempo-complejidad: 6}
+  reason: "Medición de tiempos."
+
+# ======================= fuera de alcance (Tema 4) =======================
+- id: tema-4
+  # Solo nombres de métodos propios del Tema 4: «sistema de ecuaciones» o «matriz» también aparecen en
+  # condicionamiento (T2), Vandermonde/«power method» (interpolación, T3) y ecuaciones normales (T3).
+  any: ['gradiente conjugado', 'jacobi', 'gauss(-| )?seidel', '\bssor\b', '\bsor\b', 'factorizacion lu', 'descomposicion lu', '\blu de doolittle', 'doolittle', '\bcrout\b', 'cholesky', 'eliminacion gaussiana', 'precondicion', 'metodo de la potencia .{0,40}autovalor', 'autovalor dominante']
+  penalize: {descenso-gradiente: 6, minimizar-perdida-gradiente: 4}
+  reason: "Esto es del Tema 4 (sistemas lineales), que la app no cubre. Consulta tus apuntes del Tema 4."
+  feature: "Tema 4 (fuera del alcance)"

@@ -1,0 +1,366 @@
+// Motor de búsqueda y recomendación 100 % local y determinista.
+//
+//   1. Tokeniza la consulta igual que el índice (minúsculas, sin tildes, raíces).
+//   2. Sinónimos: frases del enunciado («distancia recorrida») añaden términos del temario.
+//   3. Tolerancia a erratas: términos desconocidos → términos del vocabulario a distancia ≤ 1-2.
+//   4. BM25 sobre el índice precompilado (campos ponderados al compilar).
+//   5. Reglas (expresiones regulares) que suman/restan puntos y explican por qué.
+//   6. Enunciados largos: se dividen en ejercicios y apartados; cada apartado se puntúa
+//      con su texto (peso 1) más el contexto común del ejercicio (peso 0.4).
+//
+// No hay llamadas de red ni modelos: todo es auditable en content/search/*.yaml.
+
+import type { Rule, SearchIndex, SynonymEntry } from '../types';
+import { editDistance, normalize, stripAccents, tokens } from './text';
+
+export interface Hit {
+  id: string;
+  kind: 'method' | 'recipe';
+  score: number; // puntuación final
+  lexical: number; // parte léxica (0-10)
+  rules: number; // puntos netos de reglas
+  reasons: string[]; // explicaciones de reglas que han favorecido este resultado
+  warnings: string[]; // reglas que lo han penalizado
+  matched: string[]; // palabras de la consulta que coinciden con el documento
+}
+
+export interface SearchResult {
+  query: string;
+  hits: Hit[];
+  features: string[]; // «detectado: …»
+  synonyms: string[]; // sinónimos aplicados
+  corrections: { from: string; to: string }[];
+  ambiguous: boolean; // las dos primeras fichas están muy igualadas
+  outOfScope: boolean; // el texto parece del Tema 4
+  empty: boolean; // no hay términos útiles
+}
+
+export interface Part {
+  label: string; // «Ej. 1 · (a)»
+  text: string;
+  context: string; // contexto común del ejercicio
+}
+
+export interface StatementAnalysis {
+  parts: { part: Part; result: SearchResult }[];
+  global: SearchResult;
+}
+
+interface QueryTerm {
+  stem: string;
+  weight: number;
+  origin: string; // palabra original o «sinónimo: …»
+}
+
+const K1 = 1.2;
+const B = 0.75;
+const CONTEXT_WEIGHT = 0.4;
+const SYNONYM_WEIGHT = 0.6;
+const FUZZY_WEIGHT = 0.7;
+const PREFIX_WEIGHT = 0.5;
+const AMBIGUITY_RATIO = 0.85;
+
+/** Normalización para reglas: como `normalize` pero conservando el apóstrofo (f'(x), y''). */
+export function normalizeForRules(s: string): string {
+  return stripAccents(s.toLowerCase())
+    .replace(/[’`´]/g, "'")
+    .replace(/²/g, '2')
+    .replace(/³/g, '3')
+    .replace(/\s+/g, ' ');
+}
+
+export class SearchEngine {
+  private idx: SearchIndex;
+  private vocab: string[];
+  private dfMap: Record<string, number>;
+  private n: number;
+  private compiledRules: { rule: Rule; all: RegExp[]; any: RegExp[]; none: RegExp[] }[];
+
+  constructor(index: SearchIndex) {
+    this.idx = index;
+    this.vocab = index.vocab;
+    this.dfMap = index.df;
+    this.n = index.docs.length;
+    this.compiledRules = index.rules.map((rule) => ({
+      rule,
+      all: (rule.all ?? []).map((p) => new RegExp(p)),
+      any: (rule.any ?? []).map((p) => new RegExp(p)),
+      none: (rule.none ?? []).map((p) => new RegExp(p)),
+    }));
+  }
+
+  // ------------------------------------------------------------------ términos de consulta
+
+  private queryTerms(
+    segments: { text: string; weight: number }[],
+    prefixLast: boolean,
+  ): { terms: QueryTerm[]; synonyms: string[]; corrections: { from: string; to: string }[] } {
+    const terms: QueryTerm[] = [];
+    const synonyms = new Set<string>();
+    const corrections: { from: string; to: string }[] = [];
+    const seenCorr = new Set<string>();
+
+    for (const seg of segments) {
+      const toks = tokens(seg.text);
+      // palabras originales (para mostrar qué ha coincidido)
+      const originals = new Map<string, string>();
+      for (const raw of normalize(seg.text).match(/[a-z0-9_.]+/g) ?? []) {
+        const w = raw.replace(/^\.+|\.+$/g, "");
+        const st = tokens(w)[0];
+        if (st && !originals.has(st)) originals.set(st, w);
+      }
+
+      toks.forEach((t, i) => {
+        if (this.dfMap[t] !== undefined) {
+          terms.push({ stem: t, weight: seg.weight, origin: originals.get(t) ?? t });
+          return;
+        }
+        // término desconocido: ¿errata? ¿prefijo (búsqueda mientras se escribe)?
+        const isLast = prefixLast && i === toks.length - 1;
+        const fixes = this.fuzzy(t);
+        if (fixes.length) {
+          for (const f of fixes) {
+            terms.push({ stem: f, weight: seg.weight * FUZZY_WEIGHT, origin: originals.get(t) ?? t });
+            const key = t + '→' + f;
+            if (!seenCorr.has(key)) {
+              seenCorr.add(key);
+              corrections.push({ from: originals.get(t) ?? t, to: f });
+            }
+          }
+        } else if (isLast && t.length >= 3) {
+          for (const v of this.vocab) {
+            if (v.startsWith(t)) terms.push({ stem: v, weight: seg.weight * PREFIX_WEIGHT, origin: t + '…' });
+          }
+        }
+      });
+
+      // sinónimos: frase contigua en la secuencia de raíces
+      for (const syn of this.idx.synonyms) {
+        if (containsSequence(toks, syn)) {
+          synonyms.add(syn.label);
+          for (const e of syn.expand) terms.push({ stem: e, weight: seg.weight * SYNONYM_WEIGHT, origin: 'sinónimo: ' + syn.label });
+        }
+      }
+    }
+    return { terms, synonyms: [...synonyms], corrections };
+  }
+
+  private fuzzy(t: string): string[] {
+    if (t.length < 5 || /[0-9_.]/.test(t)) return [];
+    const max = t.length >= 8 ? 2 : 1;
+    let best = max + 1;
+    let out: string[] = [];
+    for (const v of this.vocab) {
+      if (Math.abs(v.length - t.length) > max || v[0] !== t[0]) continue;
+      const d = editDistance(t, v, max);
+      if (d < best) {
+        best = d;
+        out = [v];
+      } else if (d === best) out.push(v);
+    }
+    return best <= max ? out.slice(0, 3) : [];
+  }
+
+  // ------------------------------------------------------------------ BM25
+
+  private bm25(terms: QueryTerm[]): Map<string, { score: number; matched: Set<string> }> {
+    // agrega pesos por raíz (con tope para que un enunciado repetitivo no domine)
+    const qw = new Map<string, { w: number; origin: string }>();
+    for (const t of terms) {
+      const cur = qw.get(t.stem);
+      if (cur) cur.w = Math.min(cur.w + t.weight * 0.5, 2.5);
+      else qw.set(t.stem, { w: t.weight, origin: t.origin });
+    }
+    const res = new Map<string, { score: number; matched: Set<string> }>();
+    for (const doc of this.idx.docs) {
+      let s = 0;
+      const matched = new Set<string>();
+      for (const [stem, { w, origin }] of qw) {
+        const tf = doc.tf[stem];
+        if (!tf) continue;
+        const df = this.dfMap[stem] ?? 0;
+        const idf = Math.log(1 + (this.n - df + 0.5) / (df + 0.5));
+        s += w * idf * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * doc.len) / this.idx.avgLen)));
+        if (!origin.startsWith('sinónimo')) matched.add(origin);
+      }
+      if (s > 0) res.set(doc.id, { score: s, matched });
+    }
+    return res;
+  }
+
+  // ------------------------------------------------------------------ reglas
+
+  private applyRules(texts: { text: string; weight: number }[]) {
+    const boosts = new Map<string, number>();
+    const reasons = new Map<string, string[]>();
+    const warnings = new Map<string, string[]>();
+    const features: string[] = [];
+    let outOfScope = false;
+    const fired = new Set<string>();
+
+    for (const { text, weight } of texts) {
+      const nt = normalizeForRules(text);
+      for (const { rule, all, any, none } of this.compiledRules) {
+        if (fired.has(rule.id)) continue;
+        if (!all.every((r) => r.test(nt))) continue;
+        if (any.length && !any.some((r) => r.test(nt))) continue;
+        if (none.some((r) => r.test(nt))) continue;
+        fired.add(rule.id);
+        if (rule.feature && !features.includes(rule.feature)) features.push(rule.feature);
+        if (rule.id === 'tema-4') outOfScope = true;
+        for (const [id, pts] of Object.entries(rule.boost ?? {})) {
+          boosts.set(id, (boosts.get(id) ?? 0) + pts * weight);
+          push(reasons, id, rule.reason);
+        }
+        for (const [id, pts] of Object.entries(rule.penalize ?? {})) {
+          boosts.set(id, (boosts.get(id) ?? 0) - pts * weight);
+          push(warnings, id, rule.reason);
+        }
+      }
+    }
+    return { boosts, reasons, warnings, features, outOfScope };
+  }
+
+  // ------------------------------------------------------------------ API
+
+  /** Búsqueda con segmentos ponderados (texto principal + contexto). */
+  searchWeighted(segments: { text: string; weight: number }[], opts: { prefix?: boolean } = {}): SearchResult {
+    const query = segments.map((s) => s.text).join('\n');
+    const { terms, synonyms, corrections } = this.queryTerms(segments, !!opts.prefix);
+    // reglas: primero el texto principal (peso 1); el contexto solo con peso reducido
+    const ruleTexts = [{ text: segments[0]?.text ?? '', weight: 1 }];
+    if (segments.length > 1) ruleTexts.push({ text: query, weight: 0.5 });
+    const { boosts, reasons, warnings, features, outOfScope } = this.applyRules(ruleTexts);
+
+    const lex = this.bm25(terms);
+    const maxLex = Math.max(0, ...[...lex.values()].map((v) => v.score));
+    const ids = new Set([...lex.keys(), ...[...boosts.entries()].filter(([, v]) => v > 0).map(([k]) => k)]);
+    const kindOf = new Map(this.idx.docs.map((d) => [d.id, d.kind]));
+    const prioOf = new Map(this.idx.docs.map((d) => [d.id, d.prio]));
+
+    const hits: Hit[] = [];
+    for (const id of ids) {
+      const kind = kindOf.get(id);
+      if (!kind) continue;
+      const l = maxLex > 0 ? (10 * (lex.get(id)?.score ?? 0)) / maxLex : 0;
+      const r = boosts.get(id) ?? 0;
+      // pequeño desempate por frecuencia en exámenes (no cambia órdenes claros)
+      const p = prioOf.get(id) === 1 ? 0.8 : prioOf.get(id) === 2 ? 0.3 : 0;
+      const score = l + r + (l + r > 0 ? p : 0);
+      if (score <= 0.5) continue;
+      hits.push({
+        id,
+        kind,
+        score,
+        lexical: l,
+        rules: r,
+        reasons: reasons.get(id) ?? [],
+        warnings: warnings.get(id) ?? [],
+        matched: [...(lex.get(id)?.matched ?? [])].slice(0, 8),
+      });
+    }
+    hits.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+
+    const methods = hits.filter((h) => h.kind === 'method');
+    const ambiguous = methods.length > 1 && methods[1].score >= AMBIGUITY_RATIO * methods[0].score;
+    return {
+      query,
+      hits,
+      features,
+      synonyms,
+      corrections,
+      ambiguous,
+      outOfScope,
+      empty: terms.length === 0 && boosts.size === 0,
+    };
+  }
+
+  search(query: string, opts: { prefix?: boolean } = {}): SearchResult {
+    return this.searchWeighted([{ text: query, weight: 1 }], opts);
+  }
+
+  /** Analiza un enunciado completo: resultado global y por apartado. */
+  analyze(statement: string): StatementAnalysis {
+    const parts = splitStatement(statement);
+    const global = this.search(statement);
+    if (parts.length <= 1) return { parts: [], global };
+    return {
+      global,
+      parts: parts.map((part) => ({
+        part,
+        result: this.searchWeighted([
+          { text: part.text, weight: 1 },
+          ...(part.context ? [{ text: part.context, weight: CONTEXT_WEIGHT }] : []),
+        ]),
+      })),
+    };
+  }
+}
+
+function push(m: Map<string, string[]>, k: string, v: string) {
+  const arr = m.get(k) ?? [];
+  if (!arr.includes(v)) arr.push(v);
+  m.set(k, arr);
+}
+
+function containsSequence(toks: string[], syn: SynonymEntry): boolean {
+  const p = syn.phrase;
+  outer: for (let i = 0; i + p.length <= toks.length; i++) {
+    for (let j = 0; j < p.length; j++) if (toks[i + j] !== p[j]) continue outer;
+    return true;
+  }
+  return false;
+}
+
+// ------------------------------------------------------------------ división de enunciados
+
+const EXERCISE_RE = /^\s*(?:#+\s*)?(?:\*\*)?\s*(?:ejercicio|problema)\s*(\d+)/i;
+// Marcadores de apartado al inicio de línea: (a)  a)  (1a)  1.a  **(c)**  - **(2b)**  Apartado b
+const PART_RE =
+  /^\s*(?:[-*•]\s*)?(?:#+\s*)?(?:\*\*)?\s*(?:\(\s*(\d{0,2}\s*[a-h])\s*\)|(\d{0,2}[a-h])\)|(\d+\.[a-h])\b|apartado\s+(\d{0,2}[a-h]|\d+))/i;
+
+/** Divide un enunciado en apartados con su contexto. Devuelve [] o [único] si no hay estructura. */
+export function splitStatement(text: string): Part[] {
+  const lines = text.replace(/\r/g, '').split('\n');
+  type Ex = { num: string; pre: string[]; parts: { label: string; lines: string[] }[] };
+  const exercises: Ex[] = [];
+  let cur: Ex = { num: '', pre: [], parts: [] };
+  const flush = () => {
+    if (cur.pre.join('').trim() || cur.parts.length) exercises.push(cur);
+  };
+  for (const line of lines) {
+    const ex = line.match(EXERCISE_RE);
+    if (ex) {
+      flush();
+      cur = { num: ex[1], pre: [line], parts: [] };
+      continue;
+    }
+    const pm = line.match(PART_RE);
+    if (pm) {
+      const label = (pm[1] ?? pm[2] ?? pm[3] ?? pm[4] ?? '').replace(/\s+/g, '');
+      cur.parts.push({ label, lines: [line] });
+      continue;
+    }
+    if (cur.parts.length) cur.parts[cur.parts.length - 1].lines.push(line);
+    else cur.pre.push(line);
+  }
+  flush();
+
+  const out: Part[] = [];
+  for (const ex of exercises) {
+    const prefix = ex.num ? `Ej. ${ex.num}` : '';
+    const context = ex.pre.join('\n').trim();
+    if (!ex.parts.length) {
+      if (context) out.push({ label: prefix || 'Enunciado', text: context, context: '' });
+      continue;
+    }
+    for (const p of ex.parts) {
+      out.push({
+        label: [prefix, `(${p.label})`].filter(Boolean).join(' · '),
+        text: p.lines.join('\n').trim(),
+        context,
+      });
+    }
+  }
+  return out;
+}

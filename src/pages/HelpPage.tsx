@@ -1,0 +1,202 @@
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { ResultCard } from '../components/ResultCard';
+import { engine, methodById } from '../data';
+import type { Route } from '../router';
+import type { SearchResult } from '../search/engine';
+import { recordHistory } from '../storage';
+
+const EJEMPLOS = [
+  'Tengo la velocidad medida cada 2 s y necesito la distancia recorrida y la aceleración en t = 5 s',
+  'Datos experimentales con mucho ruido: necesito su derivada',
+  '¿En qué instante alcanza la temperatura los 60 °C? (datos en tabla)',
+  'Encuentra todas las raíces de sin(3x) − x/2 en [−3, 3]',
+  'Newton se dispara porque la derivada es casi cero',
+  'Ajustar a·cos(b·x + 1) minimizando el error cuadrático con descenso de gradiente',
+  'Contar los periodos de días consecutivos cuya suma es K en una lista de un millón de valores',
+];
+
+function Notices({ r }: { r: SearchResult }) {
+  return (
+    <>
+      {r.outOfScope && (
+        <div className="notice warn">
+          <strong>Parece del Tema 4 (sistemas lineales: LU, Jacobi, gradiente conjugado…).</strong> La app no cubre ese tema: usa tus apuntes del Tema 4. Si el ejercicio tiene apartados de errores o condicionamiento, los resultados de abajo sí sirven.
+        </div>
+      )}
+      {r.corrections.length > 0 && (
+        <div className="notice">
+          Interpretado: {r.corrections.map((c) => `«${c.from}» → «${c.to}»`).join(', ')}
+        </div>
+      )}
+      {r.features.length > 0 && (
+        <div className="chips">
+          <span className="muted">Detectado:</span>
+          {r.features.map((f) => <span key={f} className="chip">{f}</span>)}
+        </div>
+      )}
+      {r.synonyms.length > 0 && <div className="small muted">Sinónimos aplicados: {r.synonyms.join(' · ')}</div>}
+    </>
+  );
+}
+
+function Ambiguity({ r }: { r: SearchResult }) {
+  const ms = r.hits.filter((h) => h.kind === 'method').slice(0, 2);
+  if (!r.ambiguous || ms.length < 2) return null;
+  return (
+    <div className="notice">
+      <strong>Hay más de una opción razonable.</strong> Decide según tus datos:
+      <ul>
+        {ms.map((h) => {
+          const m = methodById.get(h.id)!;
+          return (
+            <li key={h.id}>
+              <a href={`#/metodo/${m.id}`}>{m.title}</a>: {m.chooseIf}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: SearchResult; nMethods?: number; nRecipes?: number; compact?: boolean }) {
+  const methods = r.hits.filter((h) => h.kind === 'method').slice(0, nMethods);
+  const recipes = r.hits.filter((h) => h.kind === 'recipe').slice(0, nRecipes);
+  const top = Math.max(...r.hits.slice(0, 1).map((h) => h.score), 1);
+  const weak = methods.length > 0 && methods[0].score < 7 && r.features.length === 0;
+  if (!methods.length && !recipes.length) {
+    return (
+      <div className="notice">
+        No encuentro nada relacionado. Prueba con palabras del temario (integral, derivada, interpolar, ajustar, raíz, máximo…),
+        el nombre de un método o de una función de Python, o mira el <a href="#/metodos">índice de métodos</a>.
+      </div>
+    );
+  }
+  return (
+    <>
+      {weak && <div className="notice">Coincidencia débil: los resultados son orientativos. Añade qué datos tienes y qué te piden.</div>}
+      <Ambiguity r={r} />
+      {recipes.length > 0 && !compact && (
+        <section>
+          <h3 className="sub">Recetas paso a paso sugeridas</h3>
+          <div className="cards">{recipes.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} />)}</div>
+        </section>
+      )}
+      <section>
+        {!compact && <h3 className="sub">Métodos recomendados</h3>}
+        <div className="cards">{methods.map((h, i) => <ResultCard key={h.id} hit={h} top={top} rank={i + 1} />)}</div>
+      </section>
+      {compact && recipes.length > 0 && (
+        <p className="small">
+          Receta relacionada: <a href={`#/receta/${recipes[0].id}`}>{recipes[0].id.replace(/-/g, ' ')}</a>
+        </p>
+      )}
+    </>
+  );
+}
+
+export function HelpPage({ route }: { route: Route }) {
+  const [text, setText] = useState(() => route.query.get('q') ?? sessionStorage.getItem('aln.draft') ?? '');
+  const [tab, setTab] = useState(-1);
+  const q = route.query.get('q');
+  useEffect(() => {
+    if (q !== null) setText(q);
+  }, [q]);
+  useEffect(() => {
+    sessionStorage.setItem('aln.draft', text);
+  }, [text]);
+  const deferred = useDeferredValue(text);
+  const analysis = useMemo(() => (deferred.trim() ? engine.analyze(deferred) : null), [deferred]);
+  useEffect(() => setTab(-1), [analysis?.parts.length]);
+
+  return (
+    <div className="help">
+      <h1>Ayúdame con este ejercicio</h1>
+      <p className="lead">
+        Pega el enunciado completo (con sus apartados), descríbelo con tus palabras o escribe un método, fórmula o función. Las
+        recomendaciones se calculan en tu navegador con reglas y un índice de búsqueda: sin IA y sin conexión.
+      </p>
+      <textarea
+        className="statement"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) recordHistory(text);
+        }}
+        onBlur={() => recordHistory(text)}
+        placeholder={'Ejemplo:\nEjercicio 1. Se mide la velocidad de un dron cada 0.5 s…\n(a) Calcula la distancia recorrida.\n(b) Estima la aceleración.\n(c) ¿Cuándo alcanza 8 m/s?'}
+        rows={9}
+        spellCheck={false}
+        autoFocus
+      />
+      <div className="row">
+        <button className="btn" onClick={() => setText('')} disabled={!text}>Limpiar</button>
+        <span className="small muted">Se analiza mientras escribes · Ctrl+Enter guarda en el historial</span>
+      </div>
+
+      {!analysis && (
+        <div className="examples">
+          <span className="muted">Prueba con:</span>
+          {EJEMPLOS.map((e) => (
+            <button key={e} className="chip link" onClick={() => setText(e)}>{e}</button>
+          ))}
+        </div>
+      )}
+
+      {analysis && (
+        <div className="analysis">
+          {analysis.parts.length > 0 ? (
+            <>
+              <div className="tabs" role="tablist">
+                <button className={tab === -1 ? 'on' : ''} onClick={() => setTab(-1)}>Resumen por apartado</button>
+                {analysis.parts.map((p, i) => (
+                  <button key={i} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>{p.part.label}</button>
+                ))}
+                <button className={tab === -2 ? 'on' : ''} onClick={() => setTab(-2)}>Enunciado completo</button>
+              </div>
+              {tab === -1 && (
+                <div className="parts">
+                  <Notices r={analysis.global} />
+                  {analysis.parts.map((p, i) => (
+                    <section key={i} className="part">
+                      <h3>
+                        <button className="linklike" onClick={() => setTab(i)}>{p.part.label}</button>
+                      </h3>
+                      <blockquote>{p.part.text.slice(0, 260)}{p.part.text.length > 260 ? '…' : ''}</blockquote>
+                      {p.result.features.length > 0 && (
+                        <div className="chips">{p.result.features.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+                      )}
+                      <ol className="mini">
+                        {p.result.hits.filter((h) => h.kind === 'method').slice(0, 3).map((h) => (
+                          <li key={h.id}><a href={`#/metodo/${h.id}`}>{methodById.get(h.id)!.title}</a><span className="muted"> — {methodById.get(h.id)!.summary.slice(0, 110)}…</span></li>
+                        ))}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+              )}
+              {tab >= 0 && analysis.parts[tab] && (
+                <>
+                  <blockquote>{analysis.parts[tab].part.text}</blockquote>
+                  <Notices r={analysis.parts[tab].result} />
+                  <Results r={analysis.parts[tab].result} nMethods={4} nRecipes={1} />
+                </>
+              )}
+              {tab === -2 && (
+                <>
+                  <Notices r={analysis.global} />
+                  <Results r={analysis.global} />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Notices r={analysis.global} />
+              <Results r={analysis.global} />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,84 @@
+# Índice de funciones Python. module: numpy | scipy | python | apuntes (funciones escritas en clase).
+# Las firmas de «apuntes» reproducen solo el nombre y los parámetros usados en los cuadernos del curso.
+
+# ----------------------------------------------------------------- integración
+- {name: np.trapezoid, module: numpy, tema: 3, signature: "np.trapezoid(y, x=None, dx=1.0)", description: "Regla del trapecio compuesta sobre datos (admite paso no uniforme con x).", methods: [trapecio, integrar-datos-ruido], notes: "En NumPy < 2.0 se llamaba np.trapz."}
+- {name: scipy.integrate.simpson, module: scipy, tema: 3, signature: "simpson(y, x=None, dx=1.0)", description: "Simpson compuesto sobre datos; con nº impar de intervalos corrige el último.", methods: [simpson]}
+- {name: scipy.integrate.cumulative_trapezoid, module: scipy, tema: 3, signature: "cumulative_trapezoid(y, x, initial=0)", description: "Integral acumulada por trapecios en cada nodo.", methods: [integral-acumulada]}
+- {name: scipy.integrate.quad, module: scipy, tema: 3, signature: "quad(f, a, b)", description: "Integral adaptativa de una función (valor de referencia). Devuelve (valor, error estimado).", methods: [integrales-impropias, gauss-legendre]}
+- {name: scipy.integrate.fixed_quad, module: scipy, tema: 3, signature: "fixed_quad(f, a, b, n=5)", description: "Gauss-Legendre con n nodos.", methods: [gauss-legendre]}
+- {name: np.polynomial.legendre.leggauss, module: numpy, tema: 3, signature: "leggauss(n)", description: "Nodos y pesos de Gauss-Legendre en [−1, 1].", methods: [gauss-legendre]}
+
+# ----------------------------------------------------------------- derivación
+- {name: np.gradient, module: numpy, tema: 3, signature: "np.gradient(y, x, edge_order=2)", description: "Derivada por diferencias finitas: centradas dentro, orden 1 o 2 en los extremos; admite paso variable.", methods: [derivar-tabla, df-centradas, df-adelantadas-atrasadas]}
+- {name: np.diff, module: numpy, tema: 3, signature: "np.diff(y, n=1)", description: "Diferencias consecutivas y[i+1] − y[i] (DF adelantadas sin dividir por h; detectar saltos).", methods: [df-adelantadas-atrasadas, ajuste-por-tramos]}
+
+# ----------------------------------------------------------------- interpolación
+- {name: scipy.interpolate.CubicSpline, module: scipy, tema: 3, signature: "CubicSpline(x, y, bc_type='not-a-knot')", description: "Spline cúbico; cs(x, 1) y cs(x, 2) dan derivadas; cs.integrate(a, b).", methods: [spline-cubico, derivar-interpolante]}
+- {name: scipy.interpolate.CubicHermiteSpline, module: scipy, tema: 3, signature: "CubicHermiteSpline(x, y, dydx)", description: "Hermite cúbico a trozos con derivadas dadas.", methods: [hermite-a-trozos, hermite]}
+- {name: scipy.interpolate.BarycentricInterpolator, module: scipy, tema: 3, signature: "BarycentricInterpolator(x, y)", description: "Polinomio interpolador estable (fórmula baricéntrica de Lagrange).", methods: [lagrange, runge-chebyshev]}
+- {name: scipy.interpolate.lagrange, module: scipy, tema: 3, signature: "lagrange(x, y)", description: "Polinomio de Lagrange como np.poly1d (inestable para muchos nodos).", methods: [lagrange]}
+- {name: np.interp, module: numpy, tema: 3, signature: "np.interp(x_nuevo, x, y)", description: "Interpolación lineal a trozos (x creciente).", methods: [interpolacion-lineal, interpolacion-inversa]}
+- {name: np.vander, module: numpy, tema: 3, signature: "np.vander(x, increasing=True)", description: "Matriz de Vandermonde.", methods: [vandermonde, condicionamiento-matriz]}
+- {name: np.polyval, module: numpy, tema: 3, signature: "np.polyval(c, x)", description: "Evalúa un polinomio con coeficientes de mayor a menor grado.", methods: [ajuste-polinomico, vandermonde]}
+
+# ----------------------------------------------------------------- ajuste
+- {name: np.polyfit, module: numpy, tema: 3, signature: "np.polyfit(x, y, grado)", description: "Ajuste polinómico por mínimos cuadrados (coeficientes de mayor a menor grado).", methods: [ajuste-polinomico, regresion-lineal, linealizacion]}
+- {name: np.polyder, module: numpy, tema: 3, signature: "np.polyder(c, m=1)", description: "Derivada de un polinomio dado por coeficientes.", methods: [ajuste-polinomico, derivar-datos-ruido]}
+- {name: np.polyint, module: numpy, tema: 3, signature: "np.polyint(c)", description: "Primitiva de un polinomio.", methods: [ajuste-polinomico, integrar-datos-ruido]}
+- {name: scipy.stats.linregress, module: scipy, tema: 3, signature: "linregress(x, y)", description: "Recta de regresión: slope, intercept, rvalue (R = rvalue²).", methods: [regresion-lineal, calidad-ajuste]}
+- {name: np.linalg.lstsq, module: numpy, tema: 3, signature: "np.linalg.lstsq(M, y, rcond=None)", description: "Mínimos cuadrados con matriz de diseño (más estable que las ecuaciones normales).", methods: [ajuste-combinacion-lineal]}
+- {name: np.linalg.solve, module: numpy, tema: 3, signature: "np.linalg.solve(A, b)", description: "Resuelve A x = b (ecuaciones normales, Vandermonde, EDO discretizada).", methods: [ajuste-combinacion-lineal, vandermonde, edo-diferencias-finitas]}
+- {name: scipy.optimize.curve_fit, module: scipy, tema: 3, signature: "curve_fit(modelo, x, y, p0=[...])", description: "Ajuste no lineal por mínimos cuadrados.", methods: [ajuste-no-lineal, linealizacion]}
+
+# ----------------------------------------------------------------- raíces y optimización
+- {name: scipy.optimize.brentq, module: scipy, tema: 5, signature: "brentq(f, a, b, xtol=...)", description: "Raíz en un intervalo con cambio de signo (Brent: robusto y rápido).", methods: [scipy-raices, busqueda-incremental, raiz-de-datos]}
+- {name: scipy.optimize.bisect, module: scipy, tema: 5, signature: "bisect(f, a, b, xtol=...)", description: "Bisección.", methods: [biseccion]}
+- {name: scipy.optimize.ridder, module: scipy, tema: 5, signature: "ridder(f, a, b)", description: "Método de Ridder.", methods: [ridder]}
+- {name: scipy.optimize.newton, module: scipy, tema: 5, signature: "newton(f, x0, fprime=None)", description: "Newton con fprime; secante sin ella.", methods: [newton-raphson, secante]}
+- {name: scipy.optimize.root_scalar, module: scipy, tema: 5, signature: "root_scalar(f, bracket=[a, b] | x0=..., method=...)", description: "Interfaz común a los métodos de raíces; informa de iteraciones y evaluaciones.", methods: [scipy-raices, secante]}
+- {name: scipy.optimize.fsolve, module: scipy, tema: 5, signature: "fsolve(F, x0)", description: "Sistemas no lineales (comprueba F(sol) ≈ 0).", methods: [scipy-raices]}
+- {name: np.roots, module: numpy, tema: 5, signature: "np.roots(coef)", description: "Raíces de un polinomio (coeficientes de mayor a menor grado).", methods: [scipy-raices]}
+- {name: scipy.optimize.minimize, module: scipy, tema: 5, signature: "minimize(f, x0)", description: "Minimización multivariable (verificación de descenso de gradiente / ajuste no lineal).", methods: [descenso-gradiente, ajuste-no-lineal]}
+- {name: scipy.optimize.minimize_scalar, module: scipy, tema: 5, signature: "minimize_scalar(f, bounds=(a, b), method='bounded')", description: "Mínimo de una función de una variable.", methods: [seccion-aurea, newton-optimizacion]}
+
+# ----------------------------------------------------------------- errores y representación
+- {name: np.finfo, module: numpy, tema: 2, signature: "np.finfo(np.float64).eps / .max / .tiny", description: "Límites del tipo flotante: épsilon, máximo, mínimo normal.", methods: [epsilon-maquina, coma-flotante]}
+- {name: np.spacing, module: numpy, tema: 2, signature: "np.spacing(x)", description: "Distancia de x al siguiente flotante representable.", methods: [epsilon-maquina]}
+- {name: np.linalg.cond, module: numpy, tema: 2, signature: "np.linalg.cond(A)", description: "Número de condición de una matriz.", methods: [condicionamiento-matriz, vandermonde]}
+- {name: scipy.linalg.hilbert, module: scipy, tema: 2, signature: "hilbert(n)", description: "Matriz de Hilbert (ejemplo clásico de mal condicionamiento).", methods: [condicionamiento-matriz]}
+- {name: struct.pack, module: python, tema: 2, signature: "struct.unpack('>Q', struct.pack('>d', x))[0]", description: "Bits de un double (combinado con format(..., '064b')).", methods: [coma-flotante]}
+- {name: math.fsum, module: python, tema: 2, signature: "math.fsum(iterable)", description: "Suma exacta (redondeo único).", methods: [estabilidad-algoritmos]}
+- {name: np.expm1, module: numpy, tema: 2, signature: "np.expm1(x), np.log1p(x)", description: "e^x − 1 y log(1 + x) sin cancelación para x pequeño.", methods: [cancelacion-catastrofica]}
+
+# ----------------------------------------------------------------- algoritmia (T1)
+- {name: math.isqrt, module: python, tema: 1, signature: "math.isqrt(n)", description: "Raíz cuadrada entera exacta (sin errores de coma flotante).", methods: [primos-criba, reducir-espacio-busqueda, busqueda-binaria]}
+- {name: functools.lru_cache, module: python, tema: 1, signature: "@lru_cache(maxsize=None)", description: "Memoiza una función recursiva.", methods: [memoizacion-dp]}
+- {name: bisect.bisect_right, module: python, tema: 1, signature: "bisect_right(lista_ordenada, x)", description: "Posición de inserción por búsqueda binaria.", methods: [busqueda-binaria]}
+- {name: collections.defaultdict, module: python, tema: 1, signature: "defaultdict(int)", description: "Diccionario de frecuencias (sumas prefijas vistas).", methods: [sumas-prefijas]}
+- {name: itertools.combinations, module: python, tema: 1, signature: "combinations(iterable, r)", description: "Combinaciones sin repetición (posiciones de corte, pares).", methods: [digitos-y-particiones, reducir-espacio-busqueda]}
+- {name: time.perf_counter, module: python, tema: 1, signature: "t = time.perf_counter(); ...; time.perf_counter() - t", description: "Medir tiempos de ejecución.", methods: [medir-tiempo-complejidad]}
+
+# ----------------------------------------------------------------- funciones de los apuntes del curso
+- {name: trapecio, module: apuntes, tema: 3, signature: "trapecio(f, a, b, n)", description: "Trapecio compuesto escrito en clase.", methods: [trapecio]}
+- {name: derivada, module: apuntes, tema: 3, signature: "derivada(f, x, h)", description: "Derivada por diferencias finitas (apuntes T3_6).", methods: [df-centradas]}
+- {name: "D / R (Richardson)", module: apuntes, tema: 3, signature: "D(f, x, h); R(f, x, h, n)", description: "Derivada base y extrapolación de Richardson recursiva (apuntes T3_6).", methods: [richardson]}
+- {name: base_lagrange, module: apuntes, tema: 3, signature: "base_lagrange(x_nodos, i, x)", description: "Polinomio base L_i de Lagrange.", methods: [lagrange]}
+- {name: eval_pol_lagrange, module: apuntes, tema: 3, signature: "eval_pol_lagrange(x_nodos, y_nodos, x)", description: "Evalúa el interpolante de Lagrange.", methods: [lagrange]}
+- {name: compute_newton_coeddicients, module: apuntes, tema: 3, signature: "compute_newton_coeddicients(x, y)", description: "Coeficientes de diferencias divididas (nombre tal cual en los apuntes, con la errata).", methods: [newton-diferencias-divididas]}
+- {name: evaluate_newton_polynomial, module: apuntes, tema: 3, signature: "evaluate_newton_polynomial(coef, x_nodos, x)", description: "Evalúa el polinomio de Newton (Horner anidado).", methods: [newton-diferencias-divididas]}
+- {name: tabla_hermite, module: apuntes, tema: 3, signature: "tabla_hermite(x, y, dy)", description: "Tabla de diferencias divididas con nodos duplicados (Hermite).", methods: [hermite]}
+- {name: spline_natural, module: apuntes, tema: 3, signature: "spline_natural(x, y)", description: "Coeficientes del spline cúbico natural.", methods: [spline-cubico]}
+- {name: spline_sujeto, module: apuntes, tema: 3, signature: "spline_sujeto(x, y, d0, dn)", description: "Spline cúbico con derivadas en los extremos.", methods: [spline-cubico]}
+- {name: evaluar_spline, module: apuntes, tema: 3, signature: "evaluar_spline(coef, x_nodos, x)", description: "Evalúa el spline por tramos.", methods: [spline-cubico]}
+- {name: regresion_lineal, module: apuntes, tema: 3, signature: "regresion_lineal(x, y)", description: "Recta de mínimos cuadrados (a, b).", methods: [regresion-lineal]}
+- {name: regresion_ridge, module: apuntes, tema: 3, signature: "regresion_ridge(x, y, lam)", description: "Recta con regularización Ridge.", methods: [calidad-ajuste]}
+- {name: poly_fit, module: apuntes, tema: 3, signature: "poly_fit(x, y, m)", description: "Ajuste polinómico por ecuaciones normales.", methods: [ajuste-polinomico]}
+- {name: r2, module: apuntes, tema: 3, signature: "r2(y, y_pred)", description: "Coeficiente de determinación.", methods: [calidad-ajuste]}
+- {name: incremental_root_search, module: apuntes, tema: 5, signature: "incremental_root_search(f, a, b, dx)", description: "Primer subintervalo con cambio de signo.", methods: [busqueda-incremental]}
+- {name: biseccion, module: apuntes, tema: 5, signature: "biseccion(f, a, b, tol)", description: "Bisección.", methods: [biseccion]}
+- {name: find_root, module: apuntes, tema: 5, signature: "find_root(f, a, b, budget)", description: "Bisección con nº fijo de evaluaciones.", methods: [biseccion]}
+- {name: reg_falsi, module: apuntes, tema: 5, signature: "reg_falsi(fun, a, b, tol, max_iter)", description: "Regula falsi.", methods: [regula-falsi]}
+- {name: secant_method, module: apuntes, tema: 5, signature: "secant_method(f, x0, x1, tol, max_iter)", description: "Secante.", methods: [secante]}
+- {name: ridder, module: apuntes, tema: 5, signature: "ridder(f, x1, x2, tol)", description: "Método de Ridder.", methods: [ridder]}
+- {name: newton, module: apuntes, tema: 5, signature: "newton(f, df, x, tol, max_iter)", description: "Newton-Raphson (algunas versiones imprimen el orden p en cada iteración).", methods: [newton-raphson, orden-convergencia]}
