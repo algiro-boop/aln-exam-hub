@@ -430,7 +430,8 @@ export class SearchEngine {
     if (top) {
       const tg = this.docById.get(top.id)?.goals ?? [];
       const primary = G.size && top.covers.length ? top.covers : tg;
-      const top3 = hits.filter((x) => x.kind === 'method').slice(0, 3).map((x) => x.id);
+      // fichas recomendadas de verdad: entre las 3 primeras y con al menos la mitad de puntos que la 1.ª
+      const top3 = hits.filter((x) => x.kind === 'method').slice(0, 3).filter((x) => x.score >= 0.5 * top.score).map((x) => x.id);
       for (const h of hits) {
         if (h.kind !== 'recipe') continue;
         const rg = this.docById.get(h.id)?.goals ?? [];

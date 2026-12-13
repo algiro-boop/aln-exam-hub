@@ -17,7 +17,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t2-cuadratica | Final junio 25-26 · Ej.1 | cancelacion-catastrofica (≤1) | cancelacion-catastrofica, error-absoluto-relativo, estabilidad-algoritmos, condicionamiento-matriz, vandermonde | ✅ |
 | t2-vandermonde | Primer parcial 25-26 · Ej.2 | vandermonde (≤2), condicionamiento-matriz (≤4) | condicionamiento-interpolacion, vandermonde, condicionamiento-matriz, condicionamiento-funcion, spline-cubico | ✅ |
 | t2-ieee | Teoría T2 | coma-flotante (≤1) | coma-flotante, cancelacion-catastrofica, conversion-binaria, epsilon-maquina, richardson | ✅ |
-| t2-error-relativo-max | Tercer parcial 22-23 · Ej.1 | error-absoluto-relativo (≤2) | error-absoluto-relativo, metodo-vs-exacta-h-optimo, orden-convergencia, runge-chebyshev-comparacion, runge-chebyshev | ✅ |
+| t2-error-relativo-max | Tercer parcial 22-23 · Ej.1 | error-absoluto-relativo (≤2) | error-absoluto-relativo, metodo-vs-exacta-h-optimo, orden-convergencia, runge-chebyshev, propagacion-errores | ✅ |
 | t3-nodos-fantasma | Primer parcial 22-23 · Ej.2 | df-adelantadas-atrasadas (≤2) | derivar-tabla, df-adelantadas-atrasadas, df-centradas, spline-cubico, newton-diferencias-divididas | ✅ |
 | t3-edo | Primer parcial 23-24 · Ej.2 | edo-diferencias-finitas (≤1) | edo-diferencias-finitas, df-centradas, richardson, truncamiento-redondeo, df-adelantadas-atrasadas | ✅ |
 | t3-modulo-tangente | Simulacro parcial 2 2026-27 · Ej.1 | ley-lineal-magnitudes-derivadas (≤2), regresion-lineal (≤4) | ley-lineal-magnitudes-derivadas, regresion-lineal, error-absoluto-relativo, calidad-ajuste, busqueda-binaria | ✅ |
@@ -28,7 +28,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t3-integral-ley | Parcial 3 22-23 · Ej.3 | integral-acumulada (≤3), regresion-lineal (≤5) | integral-acumulada, integral-acumulada-regresion, trapecio, regresion-lineal, senal-serrucho-tramos | ✅ |
 | t3-gauss | Final junio 25-26 · Ej.3 | gauss-legendre (≤1) | gauss-legendre, simpson, clenshaw-curtis, trapecio, integrales-impropias | ✅ |
 | t3-impropia | Patrón T3 | integrales-impropias (≤1) | integrales-impropias, simpson, trapecio, linealizacion, integral-parte-positiva | ✅ |
-| t3-hermite | Final junio 25-26 · Ej.2 | hermite-a-trozos (≤2) | hermite-a-trozos, hermite, posicion-velocidad-hermite, runge-chebyshev-comparacion, runge-chebyshev | ✅ |
+| t3-hermite | Final junio 25-26 · Ej.2 | hermite-a-trozos (≤2) | hermite-a-trozos, hermite, posicion-velocidad-hermite, runge-chebyshev, spline-cubico | ✅ |
 | t3-newton-interp | Parcial 2 23-24 · Ej.1 | newton-diferencias-divididas (≤1) | newton-diferencias-divididas, neville, lagrange, hermite, vandermonde | ✅ |
 | t3-runge | Primer parcial 25-26 · Ej.2 | runge-chebyshev (≤1) | runge-chebyshev, runge-chebyshev-comparacion, lagrange, error-absoluto-relativo, spline-cubico | ✅ |
 | t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ruido-ajustar-derivar-integrar, ajuste-cambio-variable, ajuste-no-lineal | ✅ |
@@ -41,7 +41,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t5-marouane | Final enero 23-24 · Ej.2 | newton-sin-derivada (≤1) | newton-sin-derivada, secante, criterios-parada, newton-raices-multiples, regula-falsi | ✅ |
 | t5-newton-seguro | Tercer parcial 22-23 · Ej.2 | newton-seguro (≤1) | newton-seguro, biseccion, newton-raphson, regula-falsi, ridder | ✅ |
 | t5-optimo-datos | Tercer parcial 23-24 · Ej.1 | newton-optimizacion (≤2), optimo-datos-discretos (≤3) | optimo-datos-discretos, newton-optimizacion, derivar-tabla, df-centradas, raiz-de-datos | ✅ |
-| t5-busqueda-interna | Tercer parcial 24-25 · Ej.2 | seccion-aurea (≤1) | seccion-aurea, newton-optimizacion, optimo-datos-discretos, secante-optimizacion, extremo-polinomio-ajustado | ✅ |
+| t5-busqueda-interna | Tercer parcial 24-25 · Ej.2 | seccion-aurea (≤1) | seccion-aurea, newton-optimizacion, secante-optimizacion, extremo-polinomio-ajustado, descenso-gradiente | ✅ |
 | t5-optimizacion | Final enero 25-26 · Ej.2 | newton-optimizacion (≤2), secante-optimizacion (≤3), orden-convergencia (≤5) | secante-optimizacion, newton-optimizacion, secante, orden-convergencia, newton-raphson | ✅ |
 | t5-multiples | Final junio 25-26 · Ej.4 | newton-raices-multiples (≤1) | newton-raices-multiples, newton-raphson, orden-convergencia, criterios-parada, halley-chebyshev | ✅ |
 | t5-parabolica | Tercer parcial 25-26 · Ej.2 | busqueda-parabolica (≤1) | busqueda-parabolica, secante, newton-raphson, biseccion, newton-sin-derivada | ✅ |

@@ -688,3 +688,12 @@
   reason: "Se pide implementar el método: usa el bloque «Implementación manual» de la ficha (bucle con su criterio de parada), no una función de SciPy. Puedes usar SciPy solo para comprobar el resultado."
   feature: "implementación propia exigida → código manual"
 
+
+- id: interpolar-y-raiz
+  # «interpola … y encuentra dónde vale / la raíz»: raíz del interpolante, tramo a tramo
+  any: ['(interpol|spline)[^.;]{0,80}(\braiz|\bcero|se anula|donde .{0,30}(vale|alcanza|toma el valor))', '(\braiz|\bcero)[^.;]{0,40}(del|de la) (interpolante|spline|polinomio interpolador)']
+  none: ['interpolacion inversa']
+  boost: {raiz-de-datos: 5, raiz-datos-tabulados: 4}
+  penalize: {hermite-a-trozos: 2}
+  reason: "Raíz del interpolante: s = CubicSpline(x, y) y brentq(lambda t: s(t) - u, a, b) en cada tramo con cambio de signo (con variación lineal, corte lineal entre nodos)."
+  feature: "interpolar → raíz del interpolante"

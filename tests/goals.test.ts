@@ -290,3 +290,10 @@ describe('niveles de ayuda: sin recetas por coincidencia superficial', () => {
     expect(methods('Implementa el método de Newton para hallar la raíz de cos(x) − x con tolerancia 1e-8.')[0]).toBe('newton-raphson');
   });
 });
+
+describe('receta solo con fichas realmente recomendadas', () => {
+  it('spline + derivada + integral (con datos en el preámbulo) no usa Hermite con velocidades', () => {
+    const a = engine.analyze('Ejercicio 2\nt = [0, 1, 2, 3, 4, 5, 6]\ny = [5.0, 3.2, 2.1, 1.8, 2.3, 3.5, 5.4]\n(a) Encuentra el mínimo.\n(b) Interpola con un spline cúbico y calcula la derivada en t = 2.5 y la integral entre 0 y 6.');
+    expect(a.parts[1].result.hits.filter((h) => h.kind === 'recipe' && h.aligned).map((h) => h.id)).not.toContain('posicion-velocidad-hermite');
+  });
+});
