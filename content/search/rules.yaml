@@ -132,7 +132,7 @@
   feature: "raíz múltiple"
 
 - id: orden-convergencia
-  any: ['orden de convergencia', 'velocidad de convergencia', 'compar\w* .{0,60}iteraciones', 'iteraciones .{0,60}compar', 'cual converge (mas|antes)', 'converge (lineal|cuadratic)', 'convergencia (lineal|cuadratica|superlineal)', 'estima\w* (el |numericamente el )?orden', 'razon de convergencia']
+  any: ['orden de convergencia', 'velocidad de convergencia', 'compar\w* .{0,60}iteraciones', 'iteraciones .{0,60}compar', 'cual converge (mas|antes)', 'converge (lineal|cuadratic)', 'convergencia (lineal|cuadratica|superlineal)', 'estima\w* (el |numericamente el )?orden', 'deduc\w* (el )?orden', 'log-?log', 'razon de convergencia']
   boost: {orden-convergencia: 8, estudio-orden-convergencia: 5}
   reason: "El orden se estima con el cociente de logaritmos de pasos o errores sucesivos."
   feature: "orden de convergencia"

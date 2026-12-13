@@ -5,12 +5,15 @@
 //   3. Tolerancia a erratas: términos desconocidos → términos del vocabulario a distancia ≤ 1-2.
 //   4. BM25 sobre el índice precompilado (campos ponderados al compilar).
 //   5. Reglas (expresiones regulares) que suman/restan puntos y explican por qué.
-//   6. Enunciados largos: se dividen en ejercicios y apartados; cada apartado se puntúa
+//   6. Modelos explícitos (src/search/model.ts): «R(x) = a + b·ln x + c·ln² x» se clasifica
+//      (polinomio en z = ln x, combinación lineal, linealizable, no lineal) y su ficha tiene prioridad.
+//   7. Enunciados largos: se dividen en ejercicios y apartados; cada apartado se puntúa
 //      con su texto (peso 1) más el contexto común del ejercicio (peso 0.4).
 //
 // No hay llamadas de red ni modelos: todo es auditable en content/search/*.yaml.
 
 import type { Rule, SearchIndex, SynonymEntry } from '../types';
+import { type DetectedModel, detectModels } from './model';
 import { editDistance, normalize, stripAccents, tokens } from './text';
 
 export interface Hit {
@@ -32,6 +35,7 @@ export interface SearchResult {
   corrections: { from: string; to: string }[];
   ambiguous: boolean; // las dos primeras fichas están muy igualadas
   outOfScope: boolean; // el texto parece del Tema 4
+  models: DetectedModel[]; // modelos explícitos reconocidos (R(x) = a + b·ln x …)
   empty: boolean; // no hay términos útiles
 }
 
@@ -60,6 +64,12 @@ const SYNONYM_WEIGHT = 0.6;
 const FUZZY_WEIGHT = 0.7;
 const PREFIX_WEIGHT = 0.5;
 const AMBIGUITY_RATIO = 0.85;
+const CONTEXT_MODEL_WEIGHT = 0.7;
+// El modelo solo cuenta si el texto pide un ajuste (no en «f(x) = …, halla la raíz», Richardson o interpolación).
+const FIT_CONTEXT =
+  /ajust|minimos cuadrados|regresi|error cuadratic|(estim|determin|calcul|obten|hall)\w* (los |las |el )?(valores? (optimos? )?de (los )?)?(parametros?|coeficientes?|constantes?)/;
+// Para un apartado que usa el modelo del preámbulo basta con que lo nombre.
+const MODEL_PART = /ajust|minimos cuadrados|regresi|modelo|parametro|coeficiente|constante/;
 
 /** Normalización para reglas: como `normalize` pero conservando el apóstrofo (f'(x), y''). */
 export function normalizeForRules(s: string): string {
@@ -238,6 +248,21 @@ export class SearchEngine {
     if (segments.length > 1) ruleTexts.push({ text: query, weight: 0.5 });
     const { boosts, reasons, warnings, features, outOfScope } = this.applyRules(ruleTexts);
 
+    // Modelo explícito: tiene prioridad sobre las recomendaciones genéricas de ajuste.
+    const models = this.findModels(segments, query);
+    if (models.list.length) {
+      const m = models.list[0];
+      for (const [id, pts] of Object.entries(m.boosts)) {
+        boosts.set(id, (boosts.get(id) ?? 0) + pts * models.weight);
+        push(reasons, id, m.reason);
+      }
+      for (const [id, pts] of Object.entries(m.penalize)) {
+        boosts.set(id, (boosts.get(id) ?? 0) - pts * models.weight);
+        push(warnings, id, 'El enunciado da un modelo concreto: esta opción es más genérica.');
+      }
+      features.unshift(`modelo ${m.formula} → ${m.familyLabel}`);
+    }
+
     const lex = this.bm25(terms);
     const maxLex = Math.max(0, ...[...lex.values()].map((v) => v.score));
     const ids = new Set([...lex.keys(), ...[...boosts.entries()].filter(([, v]) => v > 0).map(([k]) => k)]);
@@ -277,8 +302,20 @@ export class SearchEngine {
       corrections,
       ambiguous,
       outOfScope,
+      models: models.list,
       empty: terms.length === 0 && boosts.size === 0,
     };
+  }
+
+  /** Modelos del texto principal; si no hay, los del contexto cuando el apartado pide ajustar/evaluar. */
+  private findModels(segments: { text: string; weight: number }[], query: string): { list: DetectedModel[]; weight: number } {
+    const none = { list: [], weight: 0 };
+    if (!FIT_CONTEXT.test(normalizeForRules(query))) return none;
+    const main = detectModels(segments[0]?.text ?? '');
+    if (main.length) return { list: main, weight: 1 };
+    if (segments.length < 2 || !MODEL_PART.test(normalizeForRules(segments[0].text))) return none;
+    const ctx = detectModels(segments.slice(1).map((s) => s.text).join('\n'));
+    return ctx.length ? { list: ctx, weight: CONTEXT_MODEL_WEIGHT } : none;
   }
 
   search(query: string, opts: { prefix?: boolean } = {}): SearchResult {

@@ -10,7 +10,7 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t1-primos-consecutivos | Primer parcial 22-23 · Ej.1 | primos-criba (≤1), reducir-espacio-busqueda (≤5) | primos-criba, reducir-espacio-busqueda, algoritmo-t1-flujo, medir-tiempo-complejidad, busqueda-binaria | ✅ |
 | t1-digitos-pares | Primer parcial 23-24 · Ej.1 | digitos-y-particiones (≤1) | digitos-y-particiones, reducir-espacio-busqueda, conversion-binaria, simpson, memoizacion-dp | ✅ |
 | t1-cuadratica-primos | Primer parcial 24-25 · Prob.1 | primos-criba (≤1), reducir-espacio-busqueda (≤4) | primos-criba, reducir-espacio-busqueda, medir-tiempo-complejidad, algoritmo-t1-flujo, sumas-prefijas | ✅ |
-| t1-numeros-z | Primer parcial 25-26 · Ej.1 | reducir-espacio-busqueda (≤2), digitos-y-particiones (≤3) | digitos-y-particiones, reducir-espacio-busqueda, regresion-lineal, algoritmo-t1-flujo, propagacion-errores | ✅ |
+| t1-numeros-z | Primer parcial 25-26 · Ej.1 | reducir-espacio-busqueda (≤2), digitos-y-particiones (≤3) | digitos-y-particiones, reducir-espacio-busqueda, ajuste-cambio-variable, regresion-lineal, propagacion-errores | ✅ |
 | t1-balance | Simulacro parcial 1 2026-27 · Ej.1 | sumas-prefijas (≤1) | sumas-prefijas, busqueda-binaria, propagacion-errores, lagrange, interpolacion-lineal | ✅ |
 | t2-error-resta | Primer parcial 24-25 · Ej.2a | propagacion-errores (≤1) | propagacion-errores, error-absoluto-relativo, cancelacion-catastrofica, incertidumbre-monte-carlo, ajuste-no-lineal | ✅ |
 | t2-redondeo-df | Primer parcial 24-25 · Ej.2c | truncamiento-redondeo (≤2), df-adelantadas-atrasadas (≤5) | truncamiento-redondeo, metodo-vs-exacta-h-optimo, epsilon-maquina, df-adelantadas-atrasadas, propagacion-errores | ✅ |
@@ -31,12 +31,12 @@ Se comprueba que las fichas esperadas aparezcan entre los primeros resultados.
 | t3-hermite | Final junio 25-26 · Ej.2 | hermite-a-trozos (≤2) | hermite-a-trozos, posicion-velocidad-hermite, hermite, spline-cubico, derivar-interpolante | ✅ |
 | t3-newton-interp | Parcial 2 23-24 · Ej.1 | newton-diferencias-divididas (≤1) | newton-diferencias-divididas, neville, medir-tiempo-complejidad, reducir-espacio-busqueda, algoritmo-t1-flujo | ✅ |
 | t3-runge | Primer parcial 25-26 · Ej.2 | runge-chebyshev (≤1) | runge-chebyshev, runge-chebyshev-comparacion, optimo-datos-discretos, lagrange, spline-cubico | ✅ |
-| t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ajuste-no-lineal, df-centradas, derivar-tabla | ✅ |
-| t3-gradiente | Parcial 2 25-26 · Ej.2 | descenso-gradiente (≤2), ajuste-no-lineal (≤4) | descenso-gradiente, ajuste-no-lineal, minimizar-perdida-gradiente, newton-optimizacion, ajuste-exponencial-concentrado | ✅ |
+| t3-base-log | Final enero 24-25 · Ej.2b | ajuste-combinacion-lineal (≤1) | ajuste-combinacion-lineal, ajuste-polinomico, ajuste-cambio-variable, ajuste-no-lineal, df-centradas | ✅ |
+| t3-gradiente | Parcial 2 25-26 · Ej.2 | descenso-gradiente (≤2), ajuste-no-lineal (≤4) | ajuste-no-lineal, descenso-gradiente, minimizar-perdida-gradiente, newton-optimizacion, ajuste-exponencial-concentrado | ✅ |
 | t3-serrucho | Parcial 3 25-26 · Ej.1 | ajuste-por-tramos (≤2) | senal-serrucho-tramos, ajuste-por-tramos, trapecio, simpson, integral-acumulada | ✅ |
 | t3-elegir-metodo | Final junio 22-23 · Ej.3 | calidad-ajuste (≤1) | calidad-ajuste, raiz-de-datos, trapecio, newton-diferencias-divididas, optimo-datos-discretos | ✅ |
 | t3-datos-masivos | Final enero 23-24 · Ej.1 | ajuste-por-tramos (≤2) | ajuste-por-tramos, ajuste-polinomico, regresion-lineal, derivar-datos-ruido, trapecio | ✅ |
-| t3-exponencial | Final enero 25-26 · Ej.2c | ajuste-no-lineal (≤3), ajuste-exponencial-concentrado (≤3) | ajuste-exponencial-concentrado, secante-optimizacion, ajuste-no-lineal, optimo-datos-discretos, secante | ✅ |
+| t3-exponencial | Final enero 25-26 · Ej.2c | ajuste-no-lineal (≤3), ajuste-exponencial-concentrado (≤3) | ajuste-no-lineal, ajuste-exponencial-concentrado, linealizacion, secante-optimizacion, optimo-datos-discretos | ✅ |
 | t5-jfs | Final junio 22-23 · Ej.1 | raiz-de-datos (≤1) | raiz-de-datos, derivar-tabla, newton-datos-jfs, df-centradas, newton-raphson | ✅ |
 | t5-marouane | Final enero 23-24 · Ej.2 | newton-sin-derivada (≤1) | newton-sin-derivada, secante, criterios-parada, regula-falsi, newton-diferencias-divididas | ✅ |
 | t5-newton-seguro | Tercer parcial 22-23 · Ej.2 | newton-seguro (≤1) | newton-seguro, biseccion, newton-raphson, regula-falsi, ridder | ✅ |
@@ -59,7 +59,7 @@ Redactados después del primer ajuste. **Antes de retocar reglas: 15/20.** Despu
 |---|---|---|---|---|
 | h-caudal | control | trapecio (≤3) | trapecio, integral-acumulada, lagrange, propagacion-errores, memoizacion-dp | ✅ |
 | h-temperatura-pico | control | optimo-datos-discretos (≤3) | optimo-datos-discretos, interpolacion-inversa, newton-optimizacion, raiz-datos-tabulados, raiz-de-datos | ✅ |
-| h-poblacion | control | linealizacion (≤2) | linealizacion, medir-tiempo-complejidad, orden-convergencia, newton-seguro, estudio-orden-convergencia | ✅ |
+| h-poblacion | control | linealizacion (≤2) | linealizacion, medir-tiempo-complejidad, ajuste-cambio-variable, orden-convergencia, newton-seguro | ✅ |
 | h-coseno | control | newton-raphson (≤3) | newton-raphson, error-absoluto-relativo, ajuste-polinomico, secante, df-centradas | ✅ |
 | h-bisección-iter | control | biseccion (≤1) | biseccion, error-absoluto-relativo, orden-convergencia, regula-falsi, newton-seguro | ✅ |
 | h-pendiente-curva | control | derivar-interpolante (≤3) | spline-cubico, hermite-a-trozos, derivar-interpolante, derivar-datos-ruido, ajuste-polinomico | ✅ |
@@ -72,7 +72,7 @@ Redactados después del primer ajuste. **Antes de retocar reglas: 15/20.** Despu
 | h-curva-suave | control | spline-cubico (≤2) | hermite-a-trozos, spline-cubico, runge-chebyshev, lagrange, posicion-velocidad-hermite | ✅ |
 | h-recta | control | regresion-lineal (≤2) | calidad-ajuste, regresion-lineal, reducir-espacio-busqueda, trapecio, integrar-datos-ruido | ✅ |
 | h-minimo-sin-derivada | control | seccion-aurea (≤2) | seccion-aurea, newton-optimizacion, secante-optimizacion, secante, truncamiento-redondeo | ✅ |
-| h-orden-df | control | orden-convergencia (≤3) | metodo-vs-exacta-h-optimo, truncamiento-redondeo, orden-convergencia, df-centradas, derivar-tabla | ✅ |
+| h-orden-df | control | orden-convergencia (≤3) | orden-convergencia, metodo-vs-exacta-h-optimo, truncamiento-redondeo, estudio-orden-convergencia, df-centradas | ✅ |
 | h-tiempo | control | medir-tiempo-complejidad (≤1) | medir-tiempo-complejidad, df-adelantadas-atrasadas, gauss-legendre, reducir-espacio-busqueda, richardson | ✅ |
 | h-binario | control | conversion-binaria (≤2) | conversion-binaria, lagrange, busqueda-binaria, gauss-legendre, hermite-a-trozos | ✅ |
 | h-relativo | control | error-absoluto-relativo (≤1) | error-absoluto-relativo, propagacion-errores, metodo-vs-exacta-h-optimo, criterios-parada, condicionamiento-matriz | ✅ |
@@ -86,7 +86,7 @@ Redactados tras ajustar con la 1.ª tanda. **Antes de retocar reglas: 6/12** (me
 |---|---|---|---|---|
 | h2-agua-deposito | control 2 | trapecio (≤3) | incertidumbre-monte-carlo, trapecio, propagacion-errores, simpson, velocidad-posicion-aceleracion | ✅ |
 | h2-frenada | control 2 | derivar-tabla (≤3) | df-centradas, derivar-tabla, posicion-velocidad-hermite, hermite, hermite-a-trozos | ✅ |
-| h2-polinomio-grado | control 2 | ajuste-polinomico (≤2) | ajuste-polinomico, regresion-lineal, ruido-ajustar-derivar-integrar, calidad-ajuste, derivar-datos-ruido | ✅ |
+| h2-polinomio-grado | control 2 | ajuste-polinomico (≤2) | ajuste-polinomico, regresion-lineal, ruido-ajustar-derivar-integrar, calidad-ajuste, ajuste-cambio-variable | ✅ |
 | h2-x-e | control 2 | newton-raphson (≤2) | newton-raphson, raiz-de-datos, newton-optimizacion, secante, busqueda-incremental | ✅ |
 | h2-intervalo-raiz | control 2 | biseccion (≤2) | biseccion, secante, regula-falsi, newton-raphson, ridder | ✅ |
 | h2-interp-tabla | control 2 | interpolacion-lineal (≤4) | runge-chebyshev, interpolacion-inversa, newton-diferencias-divididas, interpolacion-lineal, raiz-de-datos | ✅ |

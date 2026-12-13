@@ -1,8 +1,10 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { CodeBlock, escapeHtml } from '../components/CodeBlock';
 import { ResultCard } from '../components/ResultCard';
 import { engine, methodById } from '../data';
 import type { Route } from '../router';
 import type { SearchResult } from '../search/engine';
+import type { DetectedModel } from '../search/model';
 import { recordHistory } from '../storage';
 
 const EJEMPLOS = [
@@ -35,6 +37,49 @@ function Notices({ r }: { r: SearchResult }) {
         </div>
       )}
       {r.synonyms.length > 0 && <div className="small muted">Sinónimos aplicados: {r.synonyms.join(' · ')}</div>}
+    </>
+  );
+}
+
+/** Resaltado mínimo del código generado: comentarios, y «# <-» como dato a sustituir. */
+function commentsHtml(code: string): string {
+  return code
+    .split('\n')
+    .map((line) => {
+      const i = line.indexOf('#');
+      if (i < 0) return escapeHtml(line);
+      const cls = line.slice(i).startsWith('# <-') ? 'hljs-comment ph' : 'hljs-comment';
+      return escapeHtml(line.slice(0, i)) + `<span class="${cls}">${escapeHtml(line.slice(i))}</span>`;
+    })
+    .join('\n');
+}
+
+function ModelPanel({ models }: { models: DetectedModel[] }) {
+  if (!models.length) return null;
+  return (
+    <>
+      {models.map((m) => {
+        const card = methodById.get(m.methodId);
+        return (
+          <section key={m.formula} className="notice model">
+            <div>
+              <strong>Modelo del enunciado:</strong> <code>{m.formula}</code>
+            </div>
+            <div className="small">
+              Tipo: <strong>{m.familyLabel}</strong>
+              {card && (
+                <>
+                  {' '}· Ficha: <a href={`#/metodo/${card.id}`}>{card.title}</a>
+                </>
+              )}
+            </div>
+            <ol className="steps">
+              {m.steps.map((st) => <li key={st}>{st}</li>)}
+            </ol>
+            <CodeBlock code={m.code} html={commentsHtml(m.code)} title="Código adaptado a este modelo (sustituye las líneas # <-)" />
+          </section>
+        );
+      })}
     </>
   );
 }
@@ -74,6 +119,7 @@ function Results({ r, nMethods = 5, nRecipes = 2, compact = false }: { r: Search
   }
   return (
     <>
+      <ModelPanel models={r.models} />
       {weak && <div className="notice">Coincidencia débil: los resultados son orientativos. Añade qué datos tienes y qué te piden.</div>}
       <Ambiguity r={r} />
       {recipes.length > 0 && !compact && (
@@ -163,6 +209,12 @@ export function HelpPage({ route }: { route: Route }) {
                         <button className="linklike" onClick={() => setTab(i)}>{p.part.label}</button>
                       </h3>
                       <blockquote>{p.part.text.slice(0, 260)}{p.part.text.length > 260 ? '…' : ''}</blockquote>
+                      {p.result.models.length > 0 && (
+                        <p className="small">
+                          Modelo: <code>{p.result.models[0].formula}</code> → {p.result.models[0].familyLabel}.{' '}
+                          <button className="linklike" onClick={() => setTab(i)}>Ver código adaptado</button>
+                        </p>
+                      )}
                       {p.result.features.length > 0 && (
                         <div className="chips">{p.result.features.map((f) => <span key={f} className="chip">{f}</span>)}</div>
                       )}

@@ -63,8 +63,15 @@ Todo se precalcula en `npm run content` (`scripts/build-content.ts`), que genera
 3. Corrige **erratas** con distancia de edición ≤ 1–2 y completa por **prefijo** la última palabra mientras escribes.
 4. Puntúa con **BM25**: el título, los alias y las palabras clave pesan más que el cuerpo. La mejor coincidencia se normaliza a 10.
 5. Aplica **reglas** (`content/search/rules.yaml`): expresiones regulares que suman o restan puntos y explican el motivo. Ejemplos: velocidad → distancia (integrar), velocidad → aceleración (derivar), datos con ruido → mínimos cuadrados, posiciones y velocidades → Hermite, «¿cuándo alcanza…?» → interpolación inversa o raíz, solo nodos → métodos discretos, máximo → f′ = 0, derivada ≈ 0 → Newton inestable, aviso del Tema 4, etc.
-6. **Divide el enunciado** en ejercicios y apartados (`(a)`, `a)`, `2b)`, `**(c)**`, «Apartado c»). Cada apartado se puntúa con su texto y con el preámbulo común, que pesa menos.
-7. Marca la consulta como **ambigua** si los dos primeros métodos están a menos del 15 % de distancia, y muestra «Elige esta ficha si…» para cada uno.
+6. Reconoce **modelos explícitos** (`src/search/model.ts`). Si el texto pide un ajuste y da una fórmula con parámetros (`R(x) = a + b·ln(x) + c·(ln x)²`, `y = a + b/x`, `y = a·e^(bx)`, `a·cos(bx + 1)`…), la analiza sintácticamente y la clasifica:
+   - polinomio en una variable transformada `z = h(x)` → `np.polyfit(z, y, grado)`;
+   - combinación lineal de funciones → `np.linalg.lstsq`;
+   - linealizable con logaritmos → `polyfit` sobre `ln y`;
+   - no lineal → `curve_fit`.
+
+   La ficha correspondiente tiene prioridad sobre las genéricas, y la página «Ayúdame» muestra los pasos y el código adaptado. Las letras distintas de la variable son parámetros; `x0`, `x2`… son datos del enunciado, y `f(x)` es una función dada.
+7. **Divide el enunciado** en ejercicios y apartados (`(a)`, `a)`, `2b)`, `**(c)**`, «Apartado c»). Cada apartado se puntúa con su texto y con el preámbulo común, que pesa menos.
+8. Marca la consulta como **ambigua** si los dos primeros métodos están a menos del 15 % de distancia, y muestra «Elige esta ficha si…» para cada uno.
 
 ## Cómo ampliar el contenido
 
@@ -122,16 +129,17 @@ No hay backend, cuentas ni costes recurrentes. Favoritos, visitas e historial se
 Están en [`docs/VALIDACION.md`](docs/VALIDACION.md) y en la página «Cómo funciona» de la app. En resumen:
 - el buscador reconoce palabras y patrones, pero **no entiende** el enunciado;
 - con vocabulario muy distinto al del temario puede fallar (una tanda de control sin ajustar acertó 6 de 12; tras ampliar las reglas, 12 de 12);
-- por eso siempre muestra varias opciones con su justificación.
+- por eso siempre muestra varias opciones con su justificación;
+- el reconocedor de modelos entiende fórmulas escritas con `+ − · / ^`, `ln`, `log`, `exp`, `e^`, `√`, funciones trigonométricas, Unicode (`²`, `·`, `λ`) y LaTeX sencillo. Con notación muy distinta (por ejemplo, sumatorios `Σ a_k x^k`) no detecta el modelo y la app vuelve a las reglas generales.
 
 ## Estructura
 
 ```
 content/            fichas (methods/), recetas (recipes/), functions.yaml, search/{synonyms,rules}.yaml
 scripts/            build-content.ts (compila contenido e índice), validate.ts, inventory.ts
-src/search/         text.ts (normalización), engine.ts (BM25 + sinónimos + erratas + reglas + apartados)
+src/search/         text.ts (normalización), engine.ts (BM25 + sinónimos + erratas + reglas + apartados), model.ts (modelos explícitos)
 src/pages, src/components   interfaz React
-tests/              search.test.ts, cases.ts, holdout.ts, python/run_snippets.py
+tests/              search.test.ts, model.test.ts, cases.ts, holdout.ts, python/run_snippets.py
 public/sw.js        service worker (offline)
 docs/               VALIDACION.md, INVENTARIO.md
 ```

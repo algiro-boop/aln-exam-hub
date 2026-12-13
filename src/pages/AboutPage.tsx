@@ -10,12 +10,13 @@ export function AboutPage() {
         La aplicación es estática: no llama a modelos de lenguaje, APIs de IA, servicios de <em>embeddings</em> ni chatbots, y no envía
         lo que escribes a ningún servidor. Tras la primera carga funciona sin conexión.
       </p>
-      <p>Las recomendaciones salen de cuatro piezas deterministas y auditables (en <code>content/search/</code>):</p>
+      <p>Las recomendaciones salen de cinco piezas deterministas y auditables (en <code>content/search/</code> y <code>src/search/</code>):</p>
       <ol>
         <li><strong>Índice BM25 precompilado</strong> sobre {n} fichas y {content.recipes.length} recetas; título, alias y palabras clave pesan más que el texto.</li>
         <li><strong>Normalización</strong>: minúsculas, sin tildes, palabras vacías y raíces en español; los identificadores (<code>np.polyfit</code>) se conservan.</li>
         <li><strong>Sinónimos</strong> del lenguaje de los enunciados («distancia recorrida» → integral) y <strong>tolerancia a erratas</strong> (distancia de edición ≤ 2).</li>
         <li><strong>Reglas</strong> (expresiones regulares) que detectan patrones típicos (velocidad → distancia, datos con ruido, «¿cuándo alcanza…?», derivada ≈ 0 con Newton…), suman o restan puntos y explican el motivo.</li>
+        <li><strong>Modelos explícitos</strong>: si el enunciado da una fórmula con parámetros (<code>R(x) = a + b·ln(x) + c·(ln x)²</code>), un analizador de expresiones decide si es lineal en los parámetros y en qué variable (<code>z = ln x</code>, <code>1/x</code>, <code>e^(−t)</code>…), si se linealiza con logaritmos o si es no lineal, y genera el código <code>polyfit</code> / <code>lstsq</code> / <code>curve_fit</code> adaptado. Ese modelo tiene prioridad sobre las recomendaciones genéricas, pero solo cuando el texto pide un ajuste.</li>
       </ol>
       <p>Los enunciados largos se dividen en ejercicios y apartados; cada apartado se puntúa con su texto más el contexto común (con menos peso).</p>
       <h2>Verificación</h2>
