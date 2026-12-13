@@ -358,11 +358,19 @@ export class SearchEngine {
       features.push('datos no monótonos → cruces tramo a tramo');
     }
 
-    // Extrapolación: «en x = 12» con nodos de 0 a 10.
-    {
-      const lists = numericLists(query).filter((v) => v.every((x, i) => i === 0 || x > v[i - 1]));
-      const asked = [...normalizeForRules(segments[0]?.text ?? '').matchAll(/\b(?:en|para|a) (?:[a-z] ?= ?)?(-?\d+(?:\.\d+)?)\b(?! ?[,\]])/g)].map((m) => Number(m[1]));
-      if (lists.length && G.has('interpolar') && asked.some((v) => lists.every((l) => v < l[0] || v > l[l.length - 1]))) {
+    // Extrapolación: «en x = 12» con nodos x = [0, …, 10]. Se compara con la lista de la misma
+    // variable (o, si no se nombra, con la primera lista creciente).
+    if (G.has('interpolar')) {
+      const named = [...query.matchAll(/\b([a-zA-Z]\w{0,3})\s*=\s*(\[[^[\]]+\])/g)]
+        .map((m) => ({ name: m[1].toLowerCase(), v: numericLists(m[2])[0] }))
+        .filter((l) => l.v && l.v.every((x, i) => i === 0 || x > l.v[i - 1]));
+      const asked = [...normalizeForRules(segments[0]?.text ?? '').matchAll(/\b(?:en|para|a) (?:([a-z]\w{0,3}) ?= ?)?(-?\d+(?:\.\d+)?)\b(?! ?[,\]])/g)];
+      const outside = asked.some((m) => {
+        const l = (m[1] && named.find((n) => n.name === m[1])) || named[0];
+        const v = Number(m[2]);
+        return !!l && (v < l.v[0] || v > l.v[l.v.length - 1]);
+      });
+      if (outside) {
         const why = 'El punto pedido está FUERA del rango de los nodos: eso es extrapolar. Interpolantes de grado alto y splines pueden dar valores absurdos; dilo en la respuesta y usa un modelo ajustado o el último tramo lineal.';
         for (const id of ['spline-cubico', 'lagrange', 'newton-diferencias-divididas', 'neville', 'hermite', 'interpolacion-lineal', 'vandermonde']) push(warnings, id, why);
         features.push('punto fuera de los nodos → extrapolación');

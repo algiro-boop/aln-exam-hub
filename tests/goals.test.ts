@@ -261,3 +261,11 @@ describe('apartados encadenados, lo más sencillo y errores peligrosos', () => {
     expect(engine.search('Calcula dónde alcanza su valor máximo la parábola ajustada.').goals).not.toContain('cruce-umbral');
   });
 });
+
+describe('extrapolación con varias listas', () => {
+  it('compara con la lista de la variable pedida, no con la de valores', () => {
+    const q = 't = [0, 1, 2, 3, 4, 5]  v = [0.2, 1.9, 4.1, 6.2, 7.8, 10.1]\nEstima v en t = 7 con un spline cúbico.';
+    expect(engine.search(q).features.join(' ')).toContain('extrapol');
+    expect(engine.search(q.replace('t = 7', 't = 2.5')).features.join(' ')).not.toContain('extrapol');
+  });
+});
